@@ -1,7 +1,7 @@
-# Piano Follow
+﻿# Piano Follow
 
 A piano practice app that listens to you play through the microphone and follows along, like Simply Piano.
-Notes fall down onto a full 88-key keyboard (A0–C8). The song waits until you play the right note.
+Notes fall down onto a full 88-key keyboard (A0â€“C8). The song waits until you play the right note.
 
 Everything is in one file, `index.html`. It has no build step, no server and no dependencies, apart from Google Fonts, which it falls back from when offline.
 
@@ -23,8 +23,8 @@ python -m http.server  # needs Python; then open http://localhost:8000
 | Control | What it does |
 |---|---|
 | Song menu | Choose one of 6 built-in songs |
-| ▶ Play song / ■ Stop | Plays the melody from your current note at the chosen BPM |
-| ▶ Hear it | Plays just the next note |
+| â–¶ Play song / â–  Stop | Plays the melody from your current note at the chosen BPM |
+| â–¶ Hear it | Plays just the next note |
 | Restart | Starts the song over |
 | Any octave | Accepts the right note in any octave (helps with laptop mics) |
 | Mic sensitivity | Raise it if soft notes are missed. Lower it if noise sets off notes. The red mark on the meter is the cutoff |
@@ -56,14 +56,14 @@ Copy the `piano-follow` folder, or `piano-follow.zip`, to the other PC by USB, O
 1. Create an empty **private** repository at https://github.com/new named `piano-follow`. Don't add a README.
 2. In a terminal in this folder:
    ```powershell
-   git remote add origin https://github.com/<your-username>/piano-follow.git
+   git remote add origin https://github.com/BmanLV/follow-piano.git
    git push -u origin main
    ```
 
 **On the new PC:**
 ```powershell
-git clone https://github.com/<your-username>/piano-follow.git
-cd piano-follow
+git clone https://github.com/BmanLV/follow-piano.git
+cd follow-piano
 start index.html
 ```
 
@@ -81,10 +81,10 @@ You need this only if you want Claude to keep working on the app there.
    If you already have Node.js 18+, this works too: `npm install -g @anthropic-ai/claude-code`.
 3. **Open the project and start Claude:**
    ```powershell
-   cd path\to\piano-follow
+   cd path\to\follow-piano
    claude
    ```
    Sign in with your Claude account the first time.
-4. Claude reads `CLAUDE.md` in this folder automatically, so it already knows how the app is built. Ask for things like *"add Für Elise's second part"* or *"switch the synth to real piano samples"*.
+4. Claude reads `CLAUDE.md` in this folder automatically, so it already knows how the app is built. Ask for things like *"add FÃ¼r Elise's second part"* or *"switch the synth to real piano samples"*.
 
 Optional: if you use Claude in Chrome, install the extension in Chrome on that PC so Claude can open and test the page.
