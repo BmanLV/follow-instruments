@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Piano Follow</title>
+<title>Follow Instruments</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
 <style>
@@ -47,6 +47,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, .key:focus-visi
 button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
 button.primary.live { background: var(--bad); border-color: var(--bad); color: #fff; }
 .toggle { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--muted); }
+.speed input { width: 4.2em; font: 500 0.9rem var(--f-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 6px; }
 
 #board { position: relative; flex: 1 1 auto; min-height: 260px; background: var(--lane); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 #stage { height: 100%; overflow-x: auto; overflow-y: hidden; }
@@ -62,7 +63,8 @@ button.primary.live { background: var(--bad); border-color: var(--bad); color: #
 #finish p { margin: 0; color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
 #finish .row { display: flex; gap: 6px; }
 #finish button { padding: 5px 10px; font-size: 0.8rem; }
-#hearBtn { margin-top: 4px; padding: 3px 8px; font-size: 0.75rem; }
+.btnrow { display: flex; gap: 6px; }
+#hearBtn, #backBtn { margin-top: 4px; padding: 3px 8px; font-size: 0.75rem; }
 .key.playing.white { background: color-mix(in srgb, var(--heard) 45%, var(--white-key)); }
 .key.playing.black { background: var(--heard); }
 
@@ -95,16 +97,98 @@ input[type=range] { width: 100%; accent-color: var(--brass); margin: 4px 0 0; }
 .hint kbd { font: 500 0.75rem var(--f-mono); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; background: var(--surface); }
 #msg { color: var(--bad); }
 @media (max-width: 520px) { .big { font-size: 1.3rem; } h1 { font-size: 1.25rem; } }
+
+/* instrument switch + views */
+.seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 2px; }
+.seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 7px; color: var(--muted); }
+.seg button[aria-selected="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+#pianoView, #guitarView { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+
+/* guitar: interface setup on the left, tuner on the right */
+#guitarView { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; grid-template-rows: auto auto; align-content: start; overflow-y: auto; }
+#guitarView > .card:first-child { grid-row: span 2; align-self: start; }
+@media (max-width: 820px) { #guitarView { grid-template-columns: 1fr; grid-template-rows: none; } #guitarView > .card:first-child { grid-row: auto; } }
+.tuneRow { display: flex; align-items: center; gap: 10px; width: min(100%, 520px); }
+.tuneRow select { flex: 1; min-width: 0; }
+#gTuneHint { min-height: 1.4em; font-weight: 600; color: var(--brass); }
+#gTuneHint.ok { color: var(--good); }
+.ampHead { display: flex; align-items: center; justify-content: space-between; }
+.switch { display: flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; }
+.switch input { width: 18px; height: 18px; accent-color: var(--good); }
+#ampBody { display: flex; flex-direction: column; gap: 14px; transition: opacity 150ms; }
+#ampBody.off { opacity: 0.55; }
+.mine { display: flex; flex-direction: column; gap: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.mineRow { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.mineRow select, .mineRow input { min-width: 0; }
+#myName { font: 500 0.9rem var(--f-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+#myName:hover { border-color: var(--muted); }
+#myStatus { min-height: 1.2em; }
+#myStatus.edited { color: var(--brass); }
+#myDelete.confirm { background: var(--bad); border-color: var(--bad); color: #fff; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.preset[aria-pressed="true"] { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); background: var(--brass-soft); }
+.knobs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 20px; }
+@media (max-width: 1100px) { .knobs { grid-template-columns: repeat(2, 1fr); } }
+.knob { display: flex; flex-direction: column; font-size: 0.8rem; color: var(--muted); }
+.knob > span { display: flex; justify-content: space-between; }
+.knob b { font: 500 0.75rem var(--f-mono); color: var(--ink); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.card h2 { font: 700 1.05rem/1.2 var(--f-display); margin: 0; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field select { width: 100%; }
+.chans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.chan { display: flex; flex-direction: column; gap: 6px; align-items: stretch; text-align: left; padding: 8px 10px; }
+.chan[aria-pressed="true"] { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
+.chan .meter { margin-top: 0; }
+.chan .meter { display: block; }
+.chan .meter span { display: block; height: 100%; width: 0; background: var(--good); }
+#gLevel { height: 100%; width: 0; background: var(--good); }
+#gGateMark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--bad); }
+.status { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--muted); }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); flex: none; }
+.dot.on { background: var(--good); }
+.llRow { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.llRow select { min-width: 0; }
+#llStatus.warn { color: var(--bad); }
+#gMsg { color: var(--bad); font-size: 0.85rem; margin: 0; }
+#gMsg:empty { display: none; }
+.tunerCard { align-items: center; justify-content: center; text-align: center; gap: 10px; }
+#gNote { font: 800 clamp(4rem, 12vw, 7.5rem)/1 var(--f-display); letter-spacing: -0.03em; color: var(--heard); font-variant-numeric: tabular-nums; }
+#gNote.intune { color: var(--good); }
+#gNote sub { font-size: 0.35em; letter-spacing: 0; vertical-align: baseline; color: var(--muted); }
+.gscale { position: relative; width: min(100%, 520px); height: 34px; }
+.gscale .track { position: absolute; left: 0; right: 0; top: 15px; height: 4px; border-radius: 2px; background: var(--line); }
+.gscale .zone { position: absolute; left: 45%; width: 10%; top: 11px; height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--good) 25%, transparent); }
+.gscale .tick { position: absolute; top: 9px; width: 1px; height: 16px; background: var(--muted); opacity: 0.5; }
+#gNeedle { position: absolute; top: 4px; width: 4px; height: 26px; margin-left: -2px; border-radius: 2px; background: var(--heard); left: 50%; transition: left 70ms linear; }
+#gNeedle.intune { background: var(--good); }
+.gscale .lbl { position: absolute; top: 30px; transform: translateX(-50%); font: 500 0.7rem var(--f-mono); color: var(--muted); }
+#gStrings { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
+.gstr { min-width: 54px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--lane); }
+.gstr b { display: block; font: 700 1.1rem/1.1 var(--f-display); }
+.gstr span { font: 500 0.65rem var(--f-mono); color: var(--muted); }
+.gstr.near { border-color: var(--heard); }
+.gstr.near.intune { border-color: var(--good); background: color-mix(in srgb, var(--good) 15%, var(--lane)); }
 </style>
 </head>
 <body>
 <header>
-  <h1>Piano <span>Follow</span></h1>
-  <div class="controls">
+  <h1>Follow <span>Instruments</span></h1>
+  <div class="seg" role="tablist" aria-label="Instrument">
+    <button role="tab" id="tabPiano" data-inst="piano" aria-selected="true">Piano</button>
+    <button role="tab" id="tabGuitar" data-inst="guitar" aria-selected="false">Guitar</button>
+  </div>
+  <div class="controls" id="pianoControls">
     <select id="songSel" aria-label="Song"></select>
+    <button id="midiFileBtn" title="Load a .mid file as a song: every note of both hands, chords included">Open MIDI file</button>
+    <input type="file" id="midiFile" accept=".mid,.midi,audio/midi" hidden>
     <select id="tempoSel" aria-label="Playback tempo">
-      <option value="60">60 BPM</option><option value="80">80 BPM</option><option value="100" selected>100 BPM</option><option value="120">120 BPM</option>
+      <option value="125">125% speed</option><option value="100" selected id="tempoOrig">Song tempo</option><option value="90">90% speed</option><option value="75">75% speed</option><option value="60">60% speed</option><option value="50">50% speed</option>
     </select>
+    <select id="modeSel" aria-label="Practice mode">
+      <option value="flow" selected>Follow me</option><option value="wait">Wait for each note</option>
+    </select>
+    <label class="toggle speed" id="speedBox">Speed <input type="number" id="minBpm" min="20" max="240" step="5" value="60" aria-label="Slowest follow tempo in BPM"> – <input type="number" id="maxBpm" min="20" max="240" step="5" value="120" aria-label="Fastest follow tempo in BPM"> BPM</label>
     <button id="playBtn">▶ Play song</button>
     <button id="restartBtn">Restart</button>
     <label class="toggle"><input type="checkbox" id="octaveChk"> Any octave</label>
@@ -113,10 +197,11 @@ input[type=range] { width: 100%; accent-color: var(--brass); margin: 4px 0 0; }
   </div>
 </header>
 
+<div id="pianoView">
 <div class="readout">
-  <div class="stat" id="target"><div class="label">Play next</div><div class="big" id="targetName">–</div><div class="mono" id="progress">0 / 0</div><button id="hearBtn">▶ Hear it</button></div>
+  <div class="stat" id="target"><div class="label">Play next</div><div class="big" id="targetName">–</div><div class="mono" id="progress">0 / 0</div><div class="btnrow"><button id="hearBtn">▶ Hear it</button><button id="backBtn" title="Go back to your last mistake (Backspace)">↶ Back</button></div></div>
   <div class="stat" id="heard"><div class="label">Hearing</div><div class="big" id="heardName">–</div><div class="mono" id="heardHz">mic off</div><div class="tuner"><div id="needle"></div></div></div>
-  <div class="stat"><div class="label">First-try accuracy</div><div class="big" id="acc">–</div><div class="mono" id="wrongs">0 wrong notes</div></div>
+  <div class="stat"><div class="label" id="accLabel">Notes hit</div><div class="big" id="acc">–</div><div class="mono" id="wrongs">0 wrong notes</div></div>
   <div class="stat"><div class="label">Mic sensitivity</div><input type="range" id="gate" min="0" max="100" value="55" aria-label="Mic sensitivity"><div class="meter"><div id="levelBar"></div><div id="gateMark"></div></div></div>
 </div>
 
@@ -133,8 +218,84 @@ input[type=range] { width: 100%; accent-color: var(--brass); margin: 4px 0 0; }
     <div class="row"><button id="againBtn">Play again</button><button id="nextBtn" class="primary">Next song</button></div>
   </div>
 </div>
-<p class="hint"><span id="msg"></span> Play single notes on your piano, or test with a click or <kbd>A</kbd><kbd>W</kbd><kbd>S</kbd>…<kbd>K</kbd> on your computer keyboard. The song waits for you.</p>
+<p class="hint"><span id="msg"></span> Play single notes on your piano, or test with a click or <kbd>A</kbd><kbd>W</kbd><kbd>S</kbd>…<kbd>K</kbd> on your computer keyboard. In <b>Follow me</b> the music keeps going at your speed; <b>Wait for each note</b> stops until you play it.</p>
+</div>
 
+<div id="guitarView" hidden>
+  <section class="card" aria-label="Guitar input">
+    <h2>Guitar input</h2>
+    <div class="field">
+      <label class="label" for="gDevice">Audio interface</label>
+      <select id="gDevice"></select>
+    </div>
+    <div class="field">
+      <span class="label" id="gChanLabel">Guitar plugged into</span>
+      <div class="chans" role="group" aria-labelledby="gChanLabel">
+        <button class="chan" data-ch="auto" aria-pressed="true">Auto<span class="meter"><span id="gMeterA"></span></span></button>
+        <button class="chan" data-ch="0" aria-pressed="false">Input 1<span class="meter"><span id="gMeter0"></span></span></button>
+        <button class="chan" data-ch="1" aria-pressed="false">Input 2<span class="meter"><span id="gMeter1"></span></span></button>
+      </div>
+    </div>
+    <div class="field">
+      <label class="label" for="gGate">Sensitivity</label>
+      <input type="range" id="gGate" min="0" max="100" value="60">
+      <div class="meter"><div id="gLevel"></div><div id="gGateMark"></div></div>
+    </div>
+    <label class="toggle"><input type="checkbox" id="gMonitor"> Hear the guitar through this PC</label>
+    <div class="field" id="llBox" hidden>
+      <label class="toggle"><input type="checkbox" id="llOn" checked> Low-latency mode (ASIO driver)</label>
+      <div class="llRow">
+        <select id="llDevice" aria-label="ASIO driver"></select>
+        <select id="llFrames" aria-label="Buffer size" title="Smaller = less delay. Raise it if you hear clicks.">
+          <option value="32">32 samples</option><option value="64" selected>64 samples</option><option value="128">128 samples</option><option value="256">256 samples</option>
+        </select>
+      </div>
+      <div class="mono" id="llStatus"></div>
+    </div>
+    <div class="field" id="gOutBox">
+      <label class="label" for="gOutput">Play it through</label>
+      <select id="gOutput"></select>
+      <div class="mono" id="gLatency"></div>
+    </div>
+    <button id="gConnect" class="primary">Connect guitar</button>
+    <div class="status"><span class="dot" id="gDot"></span><span id="gStatus">Not connected</span></div>
+    <p id="gMsg"></p>
+    <p class="hint">Plug the guitar into an instrument (Hi-Z / INST) input. Strum: the meter of the input it's on lights up. If you can hear the guitar through the interface's own monitoring, leave “Hear the guitar” off — it adds a small delay.</p>
+  </section>
+  <section class="card tunerCard" aria-label="Tuner">
+    <div class="tuneRow"><label class="label" for="gTuning">Tuning</label><select id="gTuning"></select></div>
+    <div id="gNote">–</div>
+    <div class="mono" id="gHz">connect your guitar to start</div>
+    <div id="gTuneHint" aria-live="polite"></div>
+    <div class="gscale" aria-hidden="true">
+      <div class="track"></div><div class="zone"></div>
+      <div class="tick" style="left:0"></div><div class="tick" style="left:25%"></div><div class="tick" style="left:50%"></div><div class="tick" style="left:75%"></div><div class="tick" style="left:100%"></div>
+      <div id="gNeedle"></div>
+      <span class="lbl" style="left:0">−50</span><span class="lbl" style="left:50%">0</span><span class="lbl" style="left:100%">+50</span>
+    </div>
+    <div id="gStrings"></div>
+  </section>
+  <section class="card" id="ampCard" aria-label="Amp">
+    <div class="ampHead">
+      <h2>Amp</h2>
+      <label class="switch"><input type="checkbox" id="ampOn"> <span>On</span></label>
+    </div>
+    <div id="ampBody">
+      <div class="mine">
+        <label class="label" for="myPreset">My presets</label>
+        <div class="mineRow"><select id="myPreset"></select><button id="myDelete" disabled>Delete</button></div>
+        <div class="mineRow"><input type="text" id="myName" maxlength="60" placeholder="Name it, e.g. the song" aria-label="Preset name"><button id="mySave" class="primary">Save preset</button></div>
+        <div class="mono" id="myStatus" aria-live="polite"></div>
+      </div>
+      <span class="label">Amp style</span>
+      <div class="presets" id="ampPresets" role="group" aria-label="Amp style"></div>
+      <div class="knobs" id="ampKnobs"></div>
+      <p class="hint">Picking a style also sets its usual tuning. Shape the sound for a song, type its name and press <b>Save preset</b>. The amp settings and tuning are saved together. Next time, just choose it from My presets. Turn off the interface’s Direct Monitor so you only hear the amp.</p>
+    </div>
+  </section>
+</div>
+
+<script src="piano-samples.js"></script>
 <script>
 // ---------- music data ----------
 const NAMES = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
@@ -150,20 +311,141 @@ function parseSong(str) {
     t += beats; return n;
   });
 }
+// full-score format: notes share the current time and '+x' moves time on by x beats, so chords and overlapping voices fit
+function parseScore(str) {
+  let t = 0; const notes = [];
+  str.trim().split(/\s+/).forEach(tok => {
+    if (tok[0] === '+') { t += +tok.slice(1); return; }
+    const [n] = parseSong(tok); n.start = t; notes.push(n);
+  });
+  return notes;
+}
+// Built-in songs' tempo, in the beat units they're written in (Für Elise and Clair de Lune count eighth notes)
+const BUILTIN_BPM = { 'C major scale': 100, 'Mary Had a Little Lamb': 100, 'Twinkle, Twinkle, Little Star': 100, 'Ode to Joy': 110,
+  'Jingle Bells': 120, 'Für Elise (opening)': 120, 'Clair de Lune (Debussy, melody)': 110, 'Clair de Lune (Debussy, full score)': 110 };
 const SONGS = [
   ['C major scale', 'C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4:2'],
-  ['Mary Had a Little Lamb', 'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4'],
-  ['Twinkle, Twinkle, Little Star', 'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2'],
-  ['Ode to Joy', 'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:0.5 D4:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:0.5 C4:2'],
-  ['Jingle Bells', 'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:0.5 E4:4 F4 F4 F4:1.5 F4:0.5 F4 E4 E4 E4:0.5 E4:0.5 E4 D4 D4 E4 D4:2 G4:2'],
-  ['Für Elise (opening)', 'E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 A4:1.5 C4:0.5 E4:0.5 A4:0.5 B4:1.5 E4:0.5 G#4:0.5 B4:0.5 C5:1.5'],
-  ['Clair de Lune (Debussy, full)', 'Ab5:4 F5:4 Eb5 F5 Eb5:7 Db5 Eb5 Db5:1.5 F5:3 Db5:2.5 C5 Db5 C5:7 Bb4 C5 Bb4 Eb5 Bb4 Ab4 Bb4 Ab4:2 Gb4 Ab4 Gb4:3 F4:4 F4 Gb4 F4 Bb4 F4 Eb4 F4 Eb4:2 Db4 Eb4 Db4:3 C4:4 Ab3:2 Ab5:3 F5:4 Eb5 F5 Eb5:7 Db5 Eb5 Ab5:3 F5:4 Eb5 F5 Eb5:3 Db5:4 Db5 Eb5 Bb5:1.5 Ab5:4.5 F5 Eb5 F5 Eb5:1.5 Db5:6 F6:2.5 Eb6 Eb6 Eb6 Db6 Db6 Db6 C6 C6 C6:1.5 Db6:1.5 Bb5:4.5 F6:2.5 Gb6 F6 Eb6 F6 Eb6 Db6 Eb6 Db6 C6:1.25 Eb6:0.25 Db6:1.5 Bb5:4.5 Gb5:1.5 Ab5:1.5 C6:1.5 Bb5:1.5 Gb5:2.5 Gb5 Gb5 Gb5 Gb5 Ab5 Gb5:4.5 Gb5:1.5 Ab5:1.5 Db6:1.5 Bb5:4 Gb5 Gb5 Gb5 Gb5 Ab5 Gb5:4.5 Gb5:1.5 Ab5:1.5 Eb6:1.5 Db6:4 Bb5 Bb5 Bb5 Bb5 C6 Bb5 Db6 Eb6 Ab6:6 Ab6:3 Ab6:6 Ab5:3 Ab4:6 B4:2 Db5 Ab4:6 B4:2 Ab4 Db5:2 Eb5 F5:3 Db5:2 F5 G5 F5 Db5 Db5:3 Db4:1.5 Bb3:1.5 Bb4:6 C5:2 F5 Bb4:6 C5:2 F5 Gb5:4.5 F5:1.5 D5:1.5 Eb5:1.5 Bb5:6 Ab5:3 Ab5:6 B5:2 Db6 Ab5:6 B5:2 Ab5 Db6:2 Ab5 E6:2 Db6 Ab6:2 E6 Ab6:3 Gb6:6 Gb6:6 A6:2 Db7 Gb5:6 A5:2 Db6 E6 Eb6 Db6 B5:1.5 A5:2.5 Ab5 Gb5 E5 Eb5 Db5 B4 A4 Ab4:2 Gb4 E4 Eb4:6 Gb4:2 Bb4 Eb4:6 Gb4:2 Bb4:2 F5 Eb5 Bb4:3 Ab4:3 Bb4 F5 Eb5 Bb4:3 Ab4:3 Eb5:6 Gb5:2 Bb5 Eb5:6 Gb5:2 Bb5 Eb6:12 Db6:3 Eb6:6 Ab6:3 F6:4 Eb6 F6 Eb6:7 Db6 Eb6 Db6:1.5 F6:3 Db6:2.5 C6 Db6 C6:7 Bb5 C6 Bb5 Eb6 Bb5 Ab5 Bb5 Ab5:2 Gb5 Ab5 Gb5:3 F5:4 F5 Gb5 F5 Bb5 F5 Eb5 F5 Eb5:2 Db5 Eb5 Db5:3 C5:4 Ab3:2 Ab5:3 F5:4 Eb5 F5 Eb5:7 Db5 Eb5 Ab5:3 F5:4 Eb5 F5 Eb5:3 Db5:4 Db4 Eb4 Bb4:3 F4:4 Gb4 Ab4 Db5:3 Bb4:4 Bb4 C5 F5:3 Ab4:5 Ab3:0.5 Db4:2 Ab3:0.5 C4:0.5 F4:2.5 Ab3:0.5 Db4:2 Ab3:0.5 C4:0.5 F4:0.5 B4:3 Db5:5 Ab4:0.5 Db5:2 Ab4:0.5 C5:0.5 F5:2.5 Ab4:0.5 Db5:2 Ab4:0.5 C5:0.5 F5:0.5 B5:3 Db6:3 B5:3 Db6:3 E6:3 Ab6:9 Ab6:6'],
-].map(([title, s]) => ({ title, notes: parseSong(s) }));
+  ['Mary Had a Little Lamb', 'C3:2 E4 +1 D4 +1 C4 E3:2 G3:2 +1 D4 +1 C3:2 E4 +1 E4 +1 E3:2 E4:2 G3:2 +2 D4 G2:2 +1 D4 +1 B2:2 D3:2 D4:2 F3:2 +2 C3:2 E4 +1 G4 +1 E3:2 G3:2 G4:2 +2 C3:2 E4 +1 D4 +1 C4 E3:2 G3:2 +1 D4 +1 C3:2 E4 +1 E4 +1 E3:2 E4 G3:2 +1 E4 +1 D4 G2:2 +1 D4 +1 B2:2 D3:2 E4 F3:2 +1 D4 +1 C3:4 C4:4 E3:4 G3:4', 'score'],
+  ['Twinkle, Twinkle, Little Star', 'C3:2 C4 E3:2 G3:2 +1 C4 +1 C3:2 E3:2 G3:2 G4 +1 G4 +1 A3:2 A4 C3:2 F3:2 +1 A4 +1 C3:2 E3:2 G3:2 G4:2 +2 A3:2 C3:2 F3:2 F4 +1 F4 +1 C3:2 E3:2 E4 G3:2 +1 E4 +1 B2:2 D4 F3:2 G3:2 +1 D4 +1 C3:2 C4:2 E3:2 G3:2 +2 C3:2 E3:2 G3:2 G4 +1 G4 +1 A3:2 C3:2 F3:2 F4 +1 F4 +1 C3:2 E3:2 E4 G3:2 +1 E4 +1 B2:2 D3:2 D4:2 G3:2 +2 C3:2 E3:2 G3:2 G4 +1 G4 +1 A3:2 C3:2 F3:2 F4 +1 F4 +1 C3:2 E3:2 E4 G3:2 +1 E4 +1 B2:2 D3:2 D4:2 G3:2 +2 C3:2 C4 E3:2 G3:2 +1 C4 +1 C3:2 E3:2 G3:2 G4 +1 G4 +1 A3:2 A4 C3:2 F3:2 +1 A4 +1 C3:2 E3:2 G3:2 G4:2 +2 A3:2 C3:2 F3:2 F4 +1 F4 +1 C3:2 E3:2 E4 G3:2 +1 E4 +1 B2:2 D4 F3:2 G3:2 +1 D4 +1 C3:2 C4:2 E3:2 G3:2', 'score'],
+  ['Ode to Joy', 'C3:2 E3:2 E4 G3:2 +1 E4 +1 C3:2 E3:2 F4 G3:2 +1 G4 +1 B2:2 D3:2 G3:2 G4 +1 F4 +1 B2:2 D3:2 E4 G3:2 +1 D4 +1 C3:2 C4 E3:2 G3:2 +1 C4 +1 C3:2 D4 E3:2 G3:2 +1 E4 +1 C3:2 E3:2 E4:1.5 G3:2 +1.5 D4:0.5 +0.5 B2:2 D3:2 D4:2 G3:2 +2 C3:2 E3:2 E4 G3:2 +1 E4 +1 C3:2 E3:2 F4 G3:2 +1 G4 +1 B2:2 D3:2 G3:2 G4 +1 F4 +1 B2:2 D3:2 E4 G3:2 +1 D4 +1 C3:2 C4 E3:2 G3:2 +1 C4 +1 C3:2 D4 E3:2 G3:2 +1 E4 +1 B2:2 D4:1.5 F3:2 G3:2 +1.5 C4:0.5 +0.5 C3:2 C4:2 E3:2 G3:2', 'score'],
+  ['Jingle Bells', 'C3 E4 +1 E3 E4 G3 +1 E4:2 G2 +1 E3 G3 +1 C3 E4 +1 E3 E4 G3 +1 E4:2 G2 +1 E3 G3 +1 C3 E4 +1 E3 G3 G4 +1 C4:1.5 G2 +1 E3 G3 +0.5 D4:0.5 +0.5 C3 E4:4 +1 E3 G3 +1 G2 +1 E3 G3 +1 F2 F4 +1 A2 C3 F4 +1 C3 F4:1.5 +1 A2 C3 +0.5 F4:0.5 +0.5 C3 F4 +1 E3 E4 G3 +1 E4 G2 +1 E3 E4:0.5 G3 +0.5 E4:0.5 +0.5 E4 G2 +1 B2 D3 D4 F3 +1 D3 D4 +1 B2 D3 E4 F3 +1 B2:2 D3:2 D4:2 G2:2 +2 B2:2 D3:2 F3:2 G2:2 G4:2', 'score'],
+  ['Für Elise (opening)', 'E5:0.5 +0.5 D#5:0.5 +0.5 E5:0.5 +0.5 D#5:0.5 +0.5 E5:0.5 +0.5 B4:0.5 +0.5 D5:0.5 +0.5 C5:0.5 +0.5 A2:3 A4:1.5 +0.5 E3:2.5 +0.5 A3:2 +0.5 C4:0.5 +0.5 E4:0.5 +0.5 A4:0.5 +0.5 B4:1.5 E2:3 +0.5 E3:2.5 +0.5 G#3:2 +0.5 E4:0.5 +0.5 G#4:0.5 +0.5 B4:0.5 +0.5 A2:3 C5:1.5 +0.5 E3:2.5 +0.5 A3:2 +0.5 E4:0.5 +0.5 E5:0.5 +0.5 D#5:0.5 +0.5 E5:0.5 +0.5 D#5:0.5 +0.5 E5:0.5 +0.5 B4:0.5 +0.5 D5:0.5 +0.5 C5:0.5 +0.5 A2:3 A4:1.5 +0.5 E3:2.5 +0.5 A3:2 +0.5 C4:0.5 +0.5 E4:0.5 +0.5 A4:0.5 +0.5 B4:1.5 E2:3 +0.5 E3:2.5 +0.5 G#3:2 +0.5 E4:0.5 +0.5 C5:0.5 +0.5 B4:0.5 +0.5 A2:3 A4:3 +0.5 E3:2.5 +0.5 A3:2', 'score'],
+  ['Clair de Lune (Debussy, melody)', 'Ab5:4 F5:4 Eb5 F5 Eb5:7 Db5 Eb5 Db5:1.5 F5:3 Db5:2.5 C5 Db5 C5:7 Bb4 C5 Bb4 Eb5 Bb4 Ab4 Bb4 Ab4:2 Gb4 Ab4 Gb4:3 F4:4 F4 Gb4 F4 Bb4 F4 Eb4 F4 Eb4:2 Db4 Eb4 Db4:3 C4:4 Ab3:2 Ab5:3 F5:4 Eb5 F5 Eb5:7 Db5 Eb5 Ab5:3 F5:4 Eb5 F5 Eb5:3 Db5:4 Db5 Eb5 Bb5:1.5 Ab5:4.5 F5 Eb5 F5 Eb5:1.5 Db5:6 F6:2.5 Eb6 Eb6 Eb6 Db6 Db6 Db6 C6 C6 C6:1.5 Db6:1.5 Bb5:4.5 F6:2.5 Gb6 F6 Eb6 F6 Eb6 Db6 Eb6 Db6 C6:1.25 Eb6:0.25 Db6:1.5 Bb5:4.5 Gb5:1.5 Ab5:1.5 C6:1.5 Bb5:1.5 Gb5:2.5 Gb5 Gb5 Gb5 Gb5 Ab5 Gb5:4.5 Gb5:1.5 Ab5:1.5 Db6:1.5 Bb5:4 Gb5 Gb5 Gb5 Gb5 Ab5 Gb5:4.5 Gb5:1.5 Ab5:1.5 Eb6:1.5 Db6:4 Bb5 Bb5 Bb5 Bb5 C6 Bb5 Db6 Eb6 Ab6:6 Ab6:3 Ab6:6 Ab5:3 Ab4:6 B4:2 Db5 Ab4:6 B4:2 Ab4 Db5:2 Eb5 F5:3 Db5:2 F5 G5 F5 Db5 Db5:3 Db4:1.5 Bb3:1.5 Bb4:6 C5:2 F5 Bb4:6 C5:2 F5 Gb5:4.5 F5:1.5 D5:1.5 Eb5:1.5 Bb5:6 Ab5:3 Ab5:6 B5:2 Db6 Ab5:6 B5:2 Ab5 Db6:2 Ab5 E6:2 Db6 Ab6:2 E6 Ab6:3 Gb6:6 Gb6:6 A6:2 Db7 Gb5:6 A5:2 Db6 E6 Eb6 Db6 B5:1.5 A5:2.5 Ab5 Gb5 E5 Eb5 Db5 B4 A4 Ab4:2 Gb4 E4 Eb4:6 Gb4:2 Bb4 Eb4:6 Gb4:2 Bb4:2 F5 Eb5 Bb4:3 Ab4:3 Bb4 F5 Eb5 Bb4:3 Ab4:3 Eb5:6 Gb5:2 Bb5 Eb5:6 Gb5:2 Bb5 Eb6:12 Db6:3 Eb6:6 Ab6:3 F6:4 Eb6 F6 Eb6:7 Db6 Eb6 Db6:1.5 F6:3 Db6:2.5 C6 Db6 C6:7 Bb5 C6 Bb5 Eb6 Bb5 Ab5 Bb5 Ab5:2 Gb5 Ab5 Gb5:3 F5:4 F5 Gb5 F5 Bb5 F5 Eb5 F5 Eb5:2 Db5 Eb5 Db5:3 C5:4 Ab3:2 Ab5:3 F5:4 Eb5 F5 Eb5:7 Db5 Eb5 Ab5:3 F5:4 Eb5 F5 Eb5:3 Db5:4 Db4 Eb4 Bb4:3 F4:4 Gb4 Ab4 Db5:3 Bb4:4 Bb4 C5 F5:3 Ab4:5 Ab3:0.5 Db4:2 Ab3:0.5 C4:0.5 F4:2.5 Ab3:0.5 Db4:2 Ab3:0.5 C4:0.5 F4:0.5 B4:3 Db5:5 Ab4:0.5 Db5:2 Ab4:0.5 C5:0.5 F5:2.5 Ab4:0.5 Db5:2 Ab4:0.5 C5:0.5 F5:0.5 B5:3 Db6:3 B5:3 Db6:3 E6:3 Ab6:9 Ab6:6'],
+  ['Clair de Lune (Debussy, full score)', 'F4:8 Ab4:8 +1 F5:4 Ab5:4 +4 Db5:4 F5:4 +3 Gb4:9 A4:9 +1 C5 Eb5 +1 Db5 F5 +1 C5:7 Eb5:7 +6 F4:9 Ab4:9 +1 Bb4 Db5 +1 C5 Eb5 +1 Bb4:7 Db5:1.5 +1.5 F5:3 +3 Db5:2.5 +1.5 Eb4:9 Gb4:9 +1 Ab4 C5 +1 Bb4 Db5 +1 Ab4:6 C5:7 +6 Db4:6 Eb4:6 Gb4:6 +1 Bb4 +1 C5 +1 Bb4 +1 Eb5 +1 Bb4 +1 C4:3 Eb4:3 Gb4:3 Ab4 +1 Bb4 +1 Ab4:2 +1 Bb3:6 Db4:6 Eb4:6 +1 Gb4 +1 Ab4 +1 Gb4:3 +3 A3:3 C4:3 Eb4:3 F4:4 +3 Ab3:6 Bb3:9 Db4:9 +1 F4 +1 Gb4 +1 F4 +1 Bb4 +1 F4 +1 Gb3:3 Eb4 +1 F4 +1 Eb4:2 +1 F3:6 Ab3:6 Bb3:6 +1 Db4 +1 Eb4 +1 Db4:3 +3 Eb3:1.5 Gb3:3 Ab3:3 C4:3 +1.5 Ab2:2.5 +1.5 Db2 +1 F3:2 Ab3:2 +1 F4:7 Ab4:7 +1 F5:3 Ab5:3 +3 Db5:4 F5:4 +3 Gb2:6 Db3:9 +1 Gb3:8 Bb3:8 Db4:8 Gb4:8 Bb4:8 Eb5 +1 F5 +1 Eb5:7 +6 F2:6 Db3:6 +1 F3:2 Ab3:2 Db4 Ab4:2 Db5 +1 Eb4 Eb5 +1 Db4:3 F4:3 Ab4:3 Db5:3 Ab5:3 +3 Ab3:3 Db4:3 F4:3 Db5:3 F5:4 +3 Gb2:6 Db3:9 +1 Gb3:8 Bb3:8 Db4:8 Gb4:8 Bb4:8 Eb5 +1 F5 +1 Eb5:3 +3 Db5:4 +3 Ab2:9 +1 F3:2 B3:2 Db4 Ab4:2 Db5 +1 Eb4 Eb5 +1 B3:4 Db4:4 F4:4 Bb4:1.5 F5:6 Bb5:1.5 +1.5 Ab4:3 Ab5:3 +3 F4:1.5 +1.5 Bb2:6 F5 +1 F3:8 Bb3:8 Eb4:3.5 F4:8 Bb4:8 Eb5 +1 F5 +1 Eb5:1.5 +1.5 Db4:4.5 Db5:3 +4.5 Eb1:6 Eb2:6 +1.5 F4:2.5 Gb4:2.5 Bb4:2.5 F5:2.5 Bb5:2.5 F6:2.5 +2.5 Eb4 Gb4 Bb4 Eb5 Bb5 Eb6 +1 Eb4 Gb4 Bb4 Eb5 Bb5 Eb6 +1 Eb4 Gb4 Bb4 Eb5 Bb5 Eb6 +1 Db4 Gb4 Bb4 Db5 Bb5 Db6 +1 Db4 Gb4 Bb4 Db5 Bb5 Db6 +1 Db4 Gb4 Bb4 Db5 Bb5 Db6 +1 C4 Gb4 Bb4 C5 Gb5 Bb5 C6 +1 C4 Gb4 Bb4 C5 Gb5 Bb5 C6 +1 C4:1.5 Gb4:1.5 Bb4:1.5 C5:1.5 Gb5:1.5 Bb5:1.5 C6:1.5 +1.5 Db4:1.5 Gb4:1.5 Bb4:1.5 Db5:1.5 Bb5:1.5 Db6:1.5 +1.5 Bb3:3 Db4:3 Gb4:3 Bb4:3 Gb5:3 Bb5:3 +3 Eb1:6 Eb2:6 Bb2:6 +1.5 F4:2.5 Gb4:2.5 Bb4:2.5 F5:2.5 Bb5:2.5 F6:2.5 +2.5 Gb4 Bb4 Eb5 Gb5 Bb5 Gb6 +1 F4 Gb4 Bb4 F5 Bb5 F6 +1 Eb4 Gb4 Bb4 Eb5 Bb5 Eb6 +1 F4 Gb4 Bb4 F5 Bb5 F6 +1 Eb4 Gb4 Bb4 Eb5 Bb5 Eb6 +1 Db4 Gb4 Bb4 Db5 Bb5 Db6 +1 Eb4 Gb4 Bb4 Eb5 Bb5 Eb6 +1 Db4 Gb4 Bb4 Db5 Bb5 Db6 +1 C4:1.5 Gb4:1.5 Bb4:1.5 Bb5:1.161 C6:1.161 +1.161 Eb6:.333 +.339 Db4:1.5 Gb4:1.5 Bb4:1.5 Db5:1.5 Bb5:1.5 Db6:1.5 +1.5 Bb3:3 Eb4:3 Gb4:3 Bb4:4.5 Gb5:4.5 Bb5:4.5 +3 Ab1:6 Ab2:6 +1.5 Gb3:1.5 Gb4:1.5 Gb5:1.5 +1.5 Ab3:1.5 C4:3 Eb4:3 Ab4:1.5 Eb5:1.5 Ab5:1.5 +1.5 C5:1.5 C6:1.5 +1.5 Bb3:1.5 Eb4:3 Gb4:3 Bb4:1.5 Gb5:1.5 Bb5:1.5 +1.5 Gb3:1.5 Gb4:1.5 Gb5:1.5 +1.5 A1:6 A2:6 +1 Gb3 C4 Eb4 Gb4 C5 Eb5 Gb5 +1 Gb3 C4 Eb4 Gb4 C5 Eb5 Gb5 +1 Gb3 C4 Eb4 Gb4 C5 Eb5 Gb5 +1 Gb3 C4 Eb4 Gb4 C5 Eb5 Gb5 +1 Ab3 C4 Eb4 Ab4 C5 Eb5 Ab5 +1 Gb3:3 C4:3 Eb4:3 Gb4:3 C5:3 Eb5:3 Gb5:3 +3 Bb1:6 Bb2:6 +1.5 Gb3:1.5 Bb3:3 Db4:3 Gb4:1.5 Db5:3 Gb5:1.5 +1.5 Ab3:1.5 Ab4:1.5 Ab5:1.5 +1.5 Db4:1.5 Db5:1.5 Db6:1.5 +1.5 Bb3:1.5 Db4:3 Gb4:3 Bb4:1.5 Gb5:3 Bb5:1.5 +1.5 Gb3:1.5 Gb4:1.5 +1.5 Ab1:6 Ab2:6 +1 Gb3 Bb3 Eb4 Gb4 Bb4 Eb5 Gb5 +1 Gb3 Bb3 Eb4 Gb4 Bb4 Eb5 Gb5 +1 Gb3 Bb3 Eb4 Gb4 Bb4 Eb5 Gb5 +1 Gb3 Bb3 Eb4 Gb4 Bb4 Eb5 Gb5 +1 Ab3 C4 F4 Ab4 C5 F5 Ab5 +1 Gb3:3 Bb3:3 Eb4:3 Gb4:3 Bb4:3 Eb5:3 Gb5:3 +3 Db2:6 Db3:6 +1.5 Gb3:1.5 Bb3:4.5 Db4:4.5 Gb4:1.5 Bb4:4.5 Db5:4.5 Gb5:1.5 +1.5 Ab3:1.5 Ab4:1.5 Ab5:1.5 +1.5 Eb4:1.5 Eb5:1.5 Eb6:1.5 +1.5 Db4:1.5 Gb4:3 Bb4:3 Db5:1.5 Gb5:3 Bb5:3 Db6:1.5 +1.5 Bb3:1.5 Bb4:1.5 +1.5 Eb2:6 Eb3:6 +1 Bb3 Db4 Gb4 Bb4 Gb5 Bb5 +1 Bb3 Db4 Gb4 Bb4 Gb5 Bb5 +1 Bb3 Db4 Gb4 Bb4 Gb5 Bb5 +1 Bb3 Db4 Gb4 Bb4 Gb5 Bb5 +1 C4 Eb4 Ab4 C5 Ab5 C6 +1 Bb3 Db4 Gb4 Bb4 Gb5 Bb5 +1 Db4 Gb4 Bb4 Db5 Bb5 Db6 +1 Eb4 Gb4 Bb4 Eb5 Bb5 Eb6 +1 F4:6 Ab4:6 Db5:6 F5:6 Ab5:6 Db6:6 Ab6:6 +6 E4:3 Ab4:3 Bb4:3 Db5:3 E5:3 Ab5:3 Db6:3 Ab6:3 +3 Eb4:6 Gb4:6 Ab4:6 Db5:6 Eb5:6 Ab5:6 Db6:6 Ab6:6 +6 Ab3:3 Eb4:3 Gb4:3 Ab4:3 C5:3 Eb5:3 Ab5:3 +3 Db2:3 F4:6 Ab4:6 +.5 Ab2:.5 +.5 Db3:.5 +.5 F3:.5 +.5 Ab3:.5 +.5 Db4:.5 +.5 F2:3 +.5 C3:.5 +.5 F3:.5 +.5 Ab3:.5 +.5 C4:.5 +1 Ab2:3 Ab4:2 B4:2 +.5 E3:.5 +.5 Ab3:.5 +.5 B3:.5 +.5 E4:.5 Db5 +.5 Ab4:.5 +.5 Db2:3 F4:6 Ab4:6 +.5 Ab2:.5 +.5 Db3:.5 +.5 F3:.5 +.5 Ab3:.5 +.5 Db4:.5 +.5 F2:3 +.5 C3:.5 +.5 F3:.5 +.5 Ab3:.5 +.5 C4:.5 +1 Ab2:3 Ab4:2 B4:2 +.5 E3:.5 +.5 Ab3:.5 +.5 B3:.5 +.5 Ab4 +.5 E4:.5 +.5 Db2:.5 F4:2 Db5:2 +.5 Ab2:.5 +.5 Db3:.5 +.5 F3:.5 +.5 Ab3:.5 Ab4 Eb5 +.5 Db4:.5 +.5 F4:.5 Db5:3 F5:3 +.5 Ab4:.5 +.5 F4:.5 +.5 Db4:.5 +.5 Ab3:.5 +.5 F3:.5 +.5 Ab3:.5 F4:2 Db5:2 +.5 F3:.5 +.5 Db3:.5 +.5 Ab2:.5 +.5 Db3:.5 Db5 F5 +.5 Ab2:.5 +.5 Eb2:.5 Eb5 G5 +.5 Bb2:.5 +.5 Eb3:.5 Db5 F5 +.5 G3:.5 +.5 Bb3:.5 Bb4 Db5 +.5 Eb4:.5 +.5 G4 Bb4:3 Db5:3 +.5 Eb4:.5 +.5 Bb3:.5 F4 +.5 G3:.5 +.5 Eb3:.5 Db4 +.5 Bb2:.5 +.5 Eb2:.5 Db4:1.5 +.5 Bb2:.5 +.5 Eb3:.5 +.5 G3:.5 Bb3:1.5 +.5 Eb3:.5 +.5 Bb2:.5 +.5 Ab2:3 Bb4:6 +.5 Eb3:.5 +.5 Gb3:.5 +.5 Bb3:.5 +.5 C4:.5 +.5 Gb4:.5 +.5 Gb2:3 +.5 Db3:.5 +.5 Gb3:.5 +.5 Bb3:.5 +.5 Db4:.5 +.5 Gb4:.5 +.5 F2:3 C5:2 +.5 C3:.5 +.5 F3:.5 +.5 Ab3:.5 +.5 C4 Ab4:.5 F5 +.5 F4:.5 +.5 Ab2:3 Bb4:6 +.5 Eb3:.5 +.5 Gb3:.5 +.5 Bb3:.5 +.5 C4:.5 +.5 Gb4:.5 +.5 Gb2:3 +.5 Db3:.5 +.5 Gb3:.5 +.5 Bb3:.5 +.5 Db4:.5 +.5 Gb4:.5 +.5 F2:3 C5:2 +.5 C3:.5 +.5 F3:.5 +.5 Ab3:.5 +.5 C4 Ab4:.5 F5 +.5 F4:.5 +.5 Eb2:3 Gb5:4.5 +.5 Bb2:.5 +.5 Eb3:.5 +.5 Gb3:.5 +.5 Bb3:.5 +.5 Eb4:.5 +.5 Gb4:1.5 +.5 Gb4:.5 +.5 Bb4:.5 +.5 F4:1.5 F5:1.5 +.5 Gb4:.5 +.5 Bb4:.5 +.5 D4:1.5 D5:1.5 +.5 Gb4:.5 +.5 Bb4:.5 +.5 Eb4:1.5 Eb5:1.5 +.5 Gb4:.5 +.5 Bb4:.5 +.5 D4:3 Bb5:6 +.5 Gb4:.5 +.5 Bb4:.5 +.5 Bb4:.5 +.5 Gb5:.5 +1 Eb4:3 +.5 Gb4:.5 +.5 Bb4:.5 +.5 Bb4:.5 +.5 Gb5:.5 +1 Ab3:3 C4:.5 Ab5:3 +.5 E4:.5 +.5 Ab4:.5 +.5 C5:.5 +.5 E5:.5 +1 Db3:3 F5:6 Ab5:6 +.5 Ab3:.5 +.5 Db4:.5 +.5 F4:.5 +.5 Ab4:.5 +.5 Db5:.5 +.5 F3:3 Ab3:.5 +.5 C4:.5 +.5 F4:.5 +.5 Ab4:.5 +.5 C5:.5 +1 Ab3:3 B3:.5 Ab5:2 B5:2 +.5 E4:.5 +.5 Ab4:.5 +.5 B4:.5 +.5 E5:.5 Db6 +.5 Ab5:.5 +.5 Db3:3 F5:6 Ab5:6 +.5 Ab3:.5 +.5 Db4:.5 +.5 F4:.5 +.5 Ab4:.5 +.5 Db5:.5 +.5 F3:3 Ab3:.5 +.5 C4:.5 +.5 F4:.5 +.5 Ab4:.5 +.5 C5:.5 +1 Ab3:3 B3:.5 Ab5:2 B5:2 +.5 E4:.5 +.5 Ab4:.5 +.5 B4:.5 +.5 Ab5 +.5 E5:.5 +.5 B3:3 Db4:.5 Db6:2 +.5 E4:.5 +.5 Ab4:.5 +.5 B4:1.5 Db5:.5 +.5 Ab5 +.5 E5:.5 +.5 Db4:3 E4:.5 E6:2 +.5 Ab4:.5 +.5 B4:.5 +.5 Db5:1.5 E5:.5 +.5 Db6 +.5 Ab5:.5 +.5 E4:3 Ab4:.5 Ab6:2 +.5 B4:.5 +.5 Db5:.5 +.5 E5:1.5 Ab5:.5 +.5 E6 +.5 B5:.5 +.5 Ab4:3 Ab6:3 +.5 A4:.5 +.5 Db5:.5 +.5 Ab5:.5 +.5 Db6:.5 +.5 A5:.5 +.5 Gb4:3 Gb6:6 +.5 A4:.5 +.5 Db5:.5 +.5 Gb5:.5 +.5 Db6:.5 +.5 A5:.5 +.5 F4:3 Gb4:.5 +.5 A4:.5 +.5 Db5:.5 +.5 Gb5:.5 +.5 Db6:.5 +.5 A5:.5 +.5 E4:3 Gb4:.5 Gb6:6 +.5 A4:.5 +.5 Db5:.5 +.5 Gb5:.5 +.5 Db6:.5 +.5 A5:.5 +.5 Eb4:3 Gb4:.5 +.5 A4:.5 +.5 Db5:.5 +.5 Gb5:.5 +.5 Db6:.5 +.5 A5:.5 +.5 Db4:3 E4:.5 A6:2 +.5 A4:.5 +.5 Db5:.5 +.5 E5:.5 +.5 Db6:.5 Db7 +.5 Db5:.5 +.5 B3:3 Gb5:6 +.5 Eb4:.5 +.5 Gb4:.5 +.5 Gb4:.5 +.5 Db5:.5 +.5 A4:.5 +.5 A3:3 +.5 Db4:.5 +.5 E4:.5 +.5 Gb4:.5 +.5 Db5:.5 +.5 A4:.5 +.5 Ab3:3 A5:2 +.5 Db4:.5 +.5 E4:.5 +.5 A4:.5 +.5 E5:.5 Db6 +.5 A5:.5 +.5 Gb3:9 Db6 E6 +.5 Db4:.5 +.5 E4:.5 B5 Eb6 +.5 Gb4:.5 +.5 A4:.5 A5 Db6 +.5 Db5:.5 +.5 E5:.5 Ab5:1.5 B5:1.5 +.5 Gb5:.5 +.5 E5:.5 +.5 Db5:.5 Gb5:2.5 A5:2.5 +.5 A4:.5 +.5 Gb4:.5 +.5 E4:.5 +.5 Gb4:.5 +.5 E4:.5 E5 Ab5 +.5 Db4:.5 +.5 A3:.5 Eb5 Gb5 +1 Gb2:.5 Db5 E5 +.5 Db3:.5 +.5 E3:.5 B4 Eb5 +.5 Gb3:.5 +.5 A3:.5 A4 Db5 +.5 Db4:.5 +.5 E4:.5 Ab4 B4 +.5 Db4:.5 +.5 A3:.5 Gb4 A4 +.5 Gb3:.5 +.5 E3:.5 E4:2 Ab4:2 +.5 Db3:.5 +.5 Gb2:.5 A3:3 +.5 Db3:.5 +.5 Gb2:.5 Eb4 Gb4 +.5 Db3:.5 +.5 Gb2:.5 Db4 E4 +.5 Db3:.5 +.5 Ab2:.5 Gb3:2 Db4:6 Eb4:6 +.5 Eb3:.5 +.5 Ab2:.5 +.5 Eb3:.5 +.5 Ab2:.5 Ab3 +.5 Eb3:.5 +.5 Ab2:.5 Bb3:2 +.5 Eb3:.5 +.5 Ab2:.5 +.5 Eb3:.5 +.5 Ab2:.5 +.5 Eb3:.5 +.5 Ab2:.5 C4:3 Eb4:2 Gb4:2 +.5 Eb3:.5 +.5 Ab2:.5 +.5 Eb3:.5 +.5 Ab2:.5 Eb4 Gb4 Bb4 +.5 Eb3:.5 +.5 Ab2:.5 Gb3:2 Db4:6 Eb4:6 +.5 Eb3:.5 +.5 Ab2:.5 +.5 Eb3:.5 +.5 Ab2:.5 Ab3 +.5 Eb3:.5 +.5 Ab2:.5 Bb3:2 +.5 Eb3:.5 +.5 Ab2:.5 +.5 Eb3:.5 +.5 Ab2:.5 +.5 Eb3:.5 +.5 Ab2:.5 C4:3 Eb4:2 Gb4:2 +.5 Eb3:.5 +.5 Ab2:.5 +.5 Eb3:.5 +.5 Ab2:.5 Eb4 Gb4:2 Bb4:2 +.5 Eb3:.5 +.5 Ab2:.5 Db4 +.5 Eb2:.5 +.5 Ab2:.5 Ab4 C5 F5 +.5 Eb3:.5 +.5 Ab2:.5 Gb4 Bb4 Eb5 +.5 Eb3:.5 +.5 Ab3:.5 Db4 Gb4:3 Bb4:3 +.5 Eb3:.5 +.5 Ab3:.5 Bb3 +.5 Eb4:.5 +.5 Ab3:.5 Db4 +.5 Eb3:.5 +.5 Ab3:.5 Bb3 Gb4:3 Ab4:3 +.5 Eb3:.5 +.5 Ab2:.5 C4 +.5 Eb3:.5 +.5 Ab2:.5 Eb4 +.5 Eb2:.5 +.5 Ab2:.5 Db4 Gb4 Bb4 +.5 Eb2:.5 +.5 Ab2:.5 Ab4 C5 F5 +.5 Eb3:.5 +.5 Ab2:.5 Gb4 Bb4 Eb5 +.5 Eb3:.5 +.5 Ab3:.5 Db4 Gb4:3 Bb4:3 +.5 Eb3:.5 +.5 Ab3:.5 Bb3 +.5 Eb4:.5 +.5 Ab3:.5 Db4 +.5 Eb3:.5 +.5 Ab3:.5 Bb3 Gb4:3 Ab4:3 +.5 Eb3:.5 +.5 Ab3:.5 C4 +.5 Eb3:.5 +.5 Ab3:.5 Eb4 +.5 Eb3:.5 +.5 Gb3:2 Db4:6 Eb5:6 +.5 Eb4:.5 +.5 Gb4:.5 +.5 Bb4:.5 +.5 Ab3 Gb4:.5 +.5 Eb4:.5 +.5 Bb3:2 +.5 Eb4:.5 +.5 Gb4:.5 +.5 Bb4:.5 +.5 Gb4:.5 +.5 Eb4:.5 +.5 C4:3 Gb5:2 +.5 Eb4:.5 +.5 Gb4:.5 +.5 Bb4:.5 +.5 C5:.5 Bb5 +.5 Eb5:.5 +.5 Gb3:2 Db4:6 Eb5:6 +.5 Eb4:.5 +.5 Gb4:.5 +.5 Bb4:.5 +.5 Ab3 Gb4:.5 +.5 Eb4:.5 +.5 Bb3:2 +.5 Eb4:.5 +.5 Gb4:.5 +.5 Bb4:.5 +.5 Gb4:.5 +.5 Eb4:.5 +.5 C4:3 Gb5:2 +.5 Eb4:.5 +.5 Gb4:.5 +.5 Bb4:.5 +.5 C5:.5 Bb5 +.5 Eb5:.5 +.5 Gb4:9 Eb6:12 +.5 Bb4:.5 +.5 Db5:.5 +.5 Eb5:.5 +.5 Gb5:.5 +.5 Bb5:.5 +1 Bb4:.5 +.5 Db5:.5 +.5 Eb5:.5 +.5 Gb5:.5 +.5 C6:.5 +1 Bb4:.5 +.5 Db5:.5 +.5 Eb5:.5 +.5 Gb5:.5 +.5 Bb5:.5 +.5 Gb4:9 +.5 A4:.5 +.5 Db5:.5 +.5 Eb5:.5 +.5 Gb5:.5 +.5 A5:.5 +.5 Db6:3 +.5 A4:.5 +.5 Db5:.5 +.5 Eb5:.5 +.5 Gb5:.5 +.5 B5:.5 +.5 Eb6:3 +.5 A4:.5 +.5 Db5:.5 +.5 Eb5:.5 +.5 Gb5:.5 +.5 A5:.5 +.5 F4:6 +.5 Ab4:.5 +.5 C5:.5 +.5 F5:.5 +.5 Ab5:.5 +.5 C6:.5 +.5 F6:3 Ab6:3 +3 F4:3 F6:4 +3 F4:6 +.5 A4:.5 +.5 C5:.5 C6 Eb6 +.5 Eb5:.5 +.5 F5:.5 Db6 F6 +.5 A5:.5 +.5 C6:7 Eb6:7 +3 F4:3 +3 F4:6 +.5 Ab4:.5 +.5 Bb4:.5 Bb5 Db6 +.5 Db5:.5 +.5 F5:.5 C6 Eb6 +.5 Ab5:.5 +.5 Bb5:7 Db6:1.5 +1.5 Db6:3 F6:3 +1.5 F4:3 +1.5 Db6:2.5 +1.5 Eb4:6 +.5 Gb4:.5 +.5 Ab4:.5 Ab5 C6 +.5 C5:.5 +.5 Eb5:.5 Bb5 Db6 +.5 Gb5:.5 +.5 Ab5:6 C6:6 +3 Eb4:3 +3 Db4:6 +.5 Eb4:.5 +.5 Gb4:.5 Gb5 Bb5 +.5 Bb4:.5 +.5 Db5:.5 Ab5 C6 +.5 Eb5:.5 +.5 Gb5:3 Bb5 +1 Eb6 +1 Bb5 +1 C4:3 Eb4:3 F4:3 Ab4:3 C5:3 F5:4 Ab5 +1 Bb5 +1 Ab5:2 +1 C3:6 +.5 Gb3:.5 +.5 Bb3:.5 Eb5 Gb5 +.5 C4:.5 +.5 Eb4:.5 F5 Ab5 +.5 Gb4:.5 +.5 Bb4:3 Eb5:3 Gb5:3 +3 F3:3 C4:3 Eb4:3 A4:3 F5:4 +3 Ab3:6 +.5 Bb3:.5 +.5 Db4:.5 Db5 F5 +.5 F4:.5 +.5 Ab4:.5 Eb5 Gb5 +.5 Bb4:.5 +.5 Db5:3 F5 +1 Bb5 +1 F5 +1 Gb3:3 Bb3:3 Db4:3 Eb4:3 Db5:3 Eb5 +1 F5 +1 Eb5:2 +1 F3:6 +.5 Ab3:.5 +.5 Bb3:.5 Bb4 Db5 +.5 Db4:.5 +.5 F4:.5 C5 Eb5 +.5 Ab4:.5 +.5 Bb4:3 Db5:3 +3 Eb3:1.5 Gb3:3 C4:3 Ab4:3 C5:3 +1.5 Ab2:1.5 +1.5 Db2 Ab2 +1 F3:2 Ab3:2 +1 F4:7 Ab4:7 +1 B3:6 F5:3 Ab5:3 +3 Db5:4 F5:4 +3 Gb2:6 Db3:9 +1 Gb3:8 Bb3:8 Db4:8 Gb4:8 Bb4:8 Eb5 +1 F5 +1 Eb5:7 +6 Ab2:6 +1 F3:2 Ab3:2 Db4 Ab4:2 Db5 +1 Eb4 Eb5 +1 B3:6 Db4:3 F4:3 Ab4:3 F5:3 Ab5:3 +3 Db4:3 F4:3 Db5:3 F5:4 +3 Bb2:6 +1 F3:8 Bb3:8 Eb4:5 F4:8 Bb4:8 Eb5 +1 F5 +1 Eb5:3 +3 Db4:3 Db5:3 +3 F2:9 +1 Ab3:2 Db4 +1 Eb4 +1 Db4:3 F4:3 Bb4:3 +3 Ab3:3 Db4:3 F4:3 +3 Eb2:3 +1 Bb3:2 Db4:2 Gb4 +1 Ab4 +1 Eb3:3 Gb4:3 Bb4:3 Db5:3 +3 Db4:3 Eb4:3 Gb4:3 Bb4:3 +3 Ab2:6 +1 C4:2 Gb4:2 Bb4 +.5 Eb3:1.5 +.5 C5 +1 Ab4:3 C5:3 F5:3 Ab5:3 +3 Ab3:3 C4:3 Gb4:3 Ab4:3 +3 Db2:3 +.5 Ab2:.5 +.5 Db3:.5 +.5 F3:.5 +.5 Ab3:.5 +.5 Db4:.5 +.5 F2:3 +.5 C3:.5 +.5 F3:.5 +.5 Ab3:.5 +.5 C4:.5 +.5 F4:.5 +.5 Db2:3 +.5 Ab2:.5 +.5 Db3:.5 +.5 F3:.5 +.5 Ab3:.5 +.5 Db4:.5 +.5 F2:3 +.5 C3:.5 +.5 F3:.5 +.5 Ab3:.5 +.5 C4:.5 +.5 F4:.5 +.5 Ab2:6 Ab4:3 B4:3 +.5 E3:.5 +.5 Ab3:.5 +.5 B3:.5 +.5 E4:.5 +.5 Gb4:.5 +.5 E4:3 Ab4:3 Db5:3 +3 Db3:3 +.5 Ab3:.5 +.5 Db4:.5 +.5 F4:.5 +.5 Ab4:.5 +.5 Db5:.5 +.5 F3:3 +.5 C4:.5 +.5 F4:.5 +.5 Ab4:.5 +.5 C5:.5 +.5 F5:.5 +.5 Db3:3 +.5 Ab3:.5 +.5 Db4:.5 +.5 F4:.5 +.5 Ab4:.5 +.5 Db5:.5 +.5 F3:3 +.5 C4:.5 +.5 F4:.5 +.5 Ab4:.5 +.5 C5:.5 +.5 F5:.5 +.5 Ab3:6 Ab5:6 B5:3 +.5 B3:.5 +.5 E4:.5 +.5 Ab4:.5 +.5 B4:.5 +.5 E5:3.5 +.5 Db6:3 +3 Ab3:6 Ab5:6 B5:3 +.5 B3:.5 +.5 E4:.5 +.5 Ab4:.5 +.5 B4:.5 +.5 E5:3.5 +.5 Db6:3 +3 Ab2:3 E6:3 +3 Db2:6 F6:9 Ab6:9 +.5 Ab2:.5 +.5 Db3:.5 +.5 F3:.5 +.5 Ab3:.5 +.5 Db4:.5 +.5 F4 +1 Ab4 +1 Db5 +1 F5 +1 Ab5 +1 Db6 +1 Db4:6 Ab4:6 Db5:6 F5:6 Ab5:6 Db6:6 F6:6 Ab6:6', 'score'],
+].map(([title, s, kind]) => makeSong(title, (kind === 'score' ? parseScore : parseSong)(s), [{ beat: 0, bpm: BUILTIN_BPM[title] || 100 }]));
+const BUILTIN_COUNT = SONGS.length;
+function makeSong(title, notes, tempos) {
+  const steps = [];
+  notes.forEach(n => {
+    const last = steps[steps.length - 1];
+    if (last && last[0].start === n.start) last.push(n); else steps.push([n]);
+    n.step = steps.length - 1;
+  });
+  // a step is every note that starts at the same time; all of them must be played to move on
+  return { title, notes, steps, tempoKnown: !!(tempos && tempos.length), ...tempoMap(tempos && tempos.length ? tempos : [{ beat: 0, bpm: 100 }]) };
+}
+// ---------- tempo ----------
+// A song's tempo map: segments of constant tempo, each with the time (seconds, at 100% speed) where it starts,
+// so beats ↔ seconds can be converted anywhere in the song even when the tempo changes.
+function tempoMap(tempos) {
+  const list = tempos.map(t => ({ beat: Math.max(0, t.beat), bpm: Math.min(400, Math.max(10, t.bpm)) })).sort((a, b) => a.beat - b.beat);
+  const segs = [];
+  list.forEach(t => {
+    const last = segs[segs.length - 1];
+    if (last && t.beat - last.beat < 1e-6) { last.spb = 60 / t.bpm; return; }  // same beat: the later one wins
+    segs.push({ beat: t.beat, spb: 60 / t.bpm, sec: 0 });
+  });
+  if (segs[0].beat > 0) segs.unshift({ beat: 0, spb: segs[0].spb, sec: 0 });
+  for (let i = 1; i < segs.length; i++) segs[i].sec = segs[i - 1].sec + (segs[i].beat - segs[i - 1].beat) * segs[i - 1].spb;
+  const bpms = segs.map(s => Math.round(60 / s.spb));
+  return { segs, bpm: bpms[0], bpmMin: Math.min(...bpms), bpmMax: Math.max(...bpms) };
+}
+function segAt(s, beat) { let i = 0; while (i + 1 < s.segs.length && s.segs[i + 1].beat <= beat) i++; return s.segs[i]; }
+function secOf(s, beat) { const g = segAt(s, beat); return g.sec + (beat - g.beat) * g.spb; }
+function beatOf(s, sec) { let i = 0; while (i + 1 < s.segs.length && s.segs[i + 1].sec <= sec) i++; const g = s.segs[i]; return g.beat + (sec - g.sec) / g.spb; }
+const spbAt = (s, beat) => segAt(s, beat).spb;
+const speedFactor = () => (+$('tempoSel').value || 100) / 100;   // the menu is a % of the song's own tempo
+
+// ---------- MIDI files ----------
+// Standard MIDI file → notes in beats (quarter notes). Every track and channel except drums (channel 10) is kept, so a
+// piano MIDI gives both hands; notes struck within CHORD_GAP beats of each other become one chord.
+const CHORD_GAP = 0.06;
+function parseMidiFile(ab) {
+  const d = new DataView(ab); let p = 0;
+  const str = n => { let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(d.getUint8(p + i)); return s; };
+  const vlq = () => { let v = 0, b; do { b = d.getUint8(p++); v = v * 128 + (b & 127); } while (b & 128); return v; };
+  if (str(4) !== 'MThd') throw new Error('this is not a MIDI file');
+  const ntrks = d.getUint16(10), div = d.getUint16(12), raw = [], tempoEv = [];  // tempoEv: {tick, bpm} from Set Tempo meta events
+  if (div & 0x8000) throw new Error('SMPTE-timed MIDI files are not supported');
+  p = 8 + d.getUint32(4);
+  for (let t = 0; t < ntrks && p + 8 <= d.byteLength; t++) {
+    const id = str(4), end = p + 8 + d.getUint32(p + 4); p += 8;
+    if (id !== 'MTrk') { p = end; continue; }
+    let tick = 0, run = 0; const on = {};  // on[channel*128+key] = start ticks of notes still held
+    const close = (k, at) => { const st = on[k] && on[k].shift(); if (st !== undefined) raw.push({ midi: k % 128, start: st / div, beats: (at - st) / div }); };
+    while (p < end) {
+      tick += vlq();
+      let s = d.getUint8(p);
+      if (s & 128) p++; else s = run;  // running status
+      if (s === 0xFF) {  // meta event: note Set Tempo (type 0x51: 3 bytes, microseconds per quarter note), skip the rest like sysex
+        const type = d.getUint8(p++);
+        if (type === 0x51 && d.getUint8(p) === 3) { const us = (d.getUint8(p + 1) << 16) | (d.getUint8(p + 2) << 8) | d.getUint8(p + 3); if (us > 0) tempoEv.push({ tick, bpm: 60e6 / us }); }
+      }
+      if (s === 0xFF || s === 0xF0 || s === 0xF7) { const len = vlq(); p += len; continue; }  // (not p += vlq(): p would be read before vlq moves it)
+      run = s;
+      const type = s >> 4, ch = s & 15, a = d.getUint8(p++), b = type === 0xC || type === 0xD ? 0 : d.getUint8(p++);
+      if (ch === 9) continue;
+      if (type === 9 && b > 0) (on[ch * 128 + a] = on[ch * 128 + a] || []).push(tick);
+      else if (type === 8 || type === 9) close(ch * 128 + a, tick);
+    }
+    Object.keys(on).forEach(k => { while (on[k].length) close(+k, tick); });
+    p = end;
+  }
+  const notes = raw.filter(n => n.midi >= KB_LOW && n.midi <= KB_HIGH).sort((x, y) => x.start - y.start || x.midi - y.midi);
+  if (!notes.length) throw new Error('no piano notes found in this file');
+  const shift = Math.floor(notes[0].start), out = [];
+  let chordAt = -1e9;
+  notes.forEach(n => {
+    if (n.start - chordAt >= CHORD_GAP) chordAt = n.start;
+    const note = { midi: n.midi, start: +(chordAt - shift).toFixed(4), beats: Math.max(0.1, n.beats) };
+    const twin = out.find(o => o.start === note.start && o.midi === note.midi);  // same key twice in one chord: keep one
+    if (twin) twin.beats = Math.max(twin.beats, note.beats); else out.push(note);
+  });
+  // tempo map in the same (shifted) beats as the notes; a file without tempo events is 120 BPM by the MIDI standard
+  tempoEv.sort((a, b) => a.tick - b.tick);
+  let tempos = tempoEv.map(t => ({ beat: +(t.tick / div - shift).toFixed(4), bpm: +t.bpm.toFixed(2) }));
+  const before = tempos.filter(t => t.beat <= 0).pop();  // the tempo in force when the first note starts
+  tempos = (before ? [{ beat: 0, bpm: before.bpm }] : []).concat(tempos.filter(t => t.beat > 0));
+  if (!tempos.length || tempos[0].beat > 0) tempos.unshift({ beat: 0, bpm: tempoEv.length ? tempoEv[0].bpm : 120 });
+  return { notes: out.sort((x, y) => x.start - y.start || x.midi - y.midi), tempos };
+}
+const IMPORTS_KEY = 'piano-follow-imports';
+function readImports() { try { return JSON.parse(localStorage.getItem(IMPORTS_KEY)) || []; } catch (e) { return []; } }
+function addSong(title, notes, tempos) {
+  SONGS.push(makeSong(title, notes.map(n => ({ ...n })), tempos));
+  $('songSel').add(new Option(title, SONGS.length - 1));
+  return SONGS.length - 1;
+}
+async function openMidiFile(file) {
+  $('msg').textContent = '';
+  try {
+    const { notes, tempos } = parseMidiFile(await file.arrayBuffer()), title = file.name.replace(/\.midi?$/i, '');
+    const saved = readImports().filter(s => s.title !== title);
+    saved.push({ title, notes, tempos });
+    try { localStorage.setItem(IMPORTS_KEY, JSON.stringify(saved)); } catch (e) {}  // remembered for next time if storage allows
+    const i = addSong(title, notes, tempos);
+    stopDemo(); $('songSel').value = i; loadSong(i);
+  } catch (e) {
+    $('msg').textContent = 'Could not open that MIDI file: ' + e.message;
+  }
+}
 
 // ---------- state ----------
 const $ = id => document.getElementById(id);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let song, idx, firstTry, missedThis, wrongTotal, startedAt, done, cam = 0, wrongFlashAt = -1e9;
+let mode = 'flow', flow = {}, skipped = 0, mistakes = [];  // mistakes: beats where you went wrong, for going back
+let minSpb = 0.5, maxSpb = 1;  // follow-mode speed limits in seconds per beat (120 and 60 BPM)
+let song, idx, played, firstTry, missedThis, wrongTotal, startedAt, done, cam = 0, wrongFlashAt = -1e9;
 let kbBase, keyEls = {};
 let ignoreOctave = false;
 
@@ -176,8 +458,11 @@ for (let m = KB_LOW; m <= KB_HIGH; m++) {
 }
 
 function loadSong(i) {
-  song = SONGS[i]; idx = 0; firstTry = 0; missedThis = false; wrongTotal = 0; startedAt = null; done = false; cam = song.notes[0].start;
-  song.notes.forEach(n => n.state = 'pending');
+  song = SONGS[i]; idx = 0; played = 0; skipped = 0; firstTry = 0; missedThis = false; wrongTotal = 0; startedAt = null; done = false; cam = song.notes[0].start;
+  song.notes.forEach(n => { n.state = 'pending'; n.first = false; n.missedEver = false; });
+  mistakes = [];
+  flow = { pos: cam, spb: startSpb(cam), t: 0, running: false, last: null, waiting: false };
+  showSongTempo();
   $('finish').hidden = true;
   kbBase = Math.floor(Math.min(...song.notes.map(n => n.midi)) / 12) * 12;  // computer keys start at this C
   updateUI(true);
@@ -205,8 +490,10 @@ function flashKey(m, ok) {
 }
 const KEYMAP = 'awsedftgyhujkolp;';
 addEventListener('keydown', e => {
-  if (e.repeat || e.ctrlKey || e.metaKey || e.target.tagName === 'SELECT') return;
+  if (instrument !== 'piano') return;
+  if (e.repeat || e.ctrlKey || e.metaKey || e.target.tagName === 'SELECT' || e.target.type === 'number') return;
   const i = KEYMAP.indexOf(e.key.toLowerCase());
+  if (e.key === 'Backspace') { e.preventDefault(); goBack(); return; }
   if (i >= 0) { playTone(kbBase + i); noteOn(kbBase + i, 'key'); }
 });
 
@@ -222,10 +509,39 @@ function audioOut() {
   if (outCtx.state === 'suspended') outCtx.resume();
   return outCtx;
 }
-// a simple piano-like voice: bright strike, quick decay, darkening tone
-function playTone(m, when = 0, dur = 0.8) {
-  const c = audioOut(), t = Math.max(when, c.currentTime), f = 440 * 2 ** ((m - 69) / 12);
+// real piano: Salamander Grand samples from piano-samples.js, decoded once at load; buffers decoded in an
+// offline context play in any AudioContext. Each note repitches the nearest sample (they're 3 semitones apart).
+const pianoBufs = {};
+if (window.PIANO_SAMPLES) {
+  const dec = new OfflineAudioContext(2, 1, 44100);
+  Object.entries(PIANO_SAMPLES).forEach(([m, b64]) => {
+    const bytes = Uint8Array.from(atob(b64), ch => ch.charCodeAt(0));
+    dec.decodeAudioData(bytes.buffer).then(buf => pianoBufs[m] = buf, () => {});
+  });
+}
+function playTone(m, when = 0, dur = 0.8, vel = 0.7) {
+  const c = audioOut(), t = Math.max(when, c.currentTime);
   ownTone = { m, until: performance.now() + (t - c.currentTime + dur) * 1000 + 600 };
+  let best = null;
+  for (const k in pianoBufs) if (best === null || Math.abs(k - m) < Math.abs(best - m)) best = +k;
+  if (best === null) return synthTone(m, t, dur);  // samples still decoding or missing
+  const src = c.createBufferSource(), env = c.createGain();
+  src.buffer = pianoBufs[best]; src.playbackRate.value = 2 ** ((m - best) / 12);
+  env.gain.setValueAtTime(0.2 + 1.1 * vel, t);
+  env.gain.setTargetAtTime(0, t + dur, 0.12);  // key released: dampers stop the string
+  src.connect(env); env.connect(master);
+  src.start(t); src.stop(t + dur + 1);
+  return { env, oscs: [src] };
+}
+function releaseVoice(v) {
+  if (!v) return;
+  const now = outCtx.currentTime;
+  v.env.gain.cancelScheduledValues(now); v.env.gain.setTargetAtTime(0, now, 0.12);
+  v.oscs.forEach(o => { try { o.stop(now + 1); } catch (e) {} });
+}
+// fallback synth voice: bright strike, quick decay, darkening tone
+function synthTone(m, t, dur) {
+  const c = outCtx, f = 440 * 2 ** ((m - 69) / 12);
   const lp = c.createBiquadFilter(), env = c.createGain();
   lp.type = 'lowpass';
   lp.frequency.setValueAtTime(Math.min(9000, f * 10), t);
@@ -243,14 +559,44 @@ function playTone(m, when = 0, dur = 0.8) {
   });
   return { env, oscs };
 }
+// follow mode starts at the song's tempo (× the speed menu) where you are; the Speed limits widen if they'd cut it off
+function startSpb(beat) {
+  const spb = spbAt(song, beat) / speedFactor(), bpm = 60 / spb;
+  let lo = Math.round(60 / maxSpb), hi = Math.round(60 / minSpb);
+  if (bpm > hi) { hi = Math.min(240, Math.ceil(bpm / 5) * 5); $('maxBpm').value = hi; }
+  if (bpm < lo) { lo = Math.max(20, Math.floor(bpm / 5) * 5); $('minBpm').value = lo; }
+  minSpb = 60 / hi; maxSpb = 60 / lo;
+  return clamp(spb, minSpb, maxSpb);
+}
+// the menu's first choice names the song's own tempo
+function showSongTempo() {
+  const t = song.bpmMin === song.bpmMax ? `♩ ${song.bpm}` : `♩ ${song.bpm}, changes ${song.bpmMin}–${song.bpmMax}`;
+  $('tempoOrig').textContent = song.tempoKnown || SONGS.indexOf(song) < BUILTIN_COUNT ? `Song tempo (${t})` : `Song tempo (♩ ${song.bpm}?, reopen the MIDI file to read it)`;
+  [...$('tempoSel').options].forEach(o => { if (o !== $('tempoOrig')) o.textContent = `${o.value}% (♩ ${Math.round(song.bpm * o.value / 100)})`; });
+}
+function startDemoAt(beat) {
+  const i = song.steps.findIndex(st => st[0].start >= beat - 1e-6);
+  const keepIdx = idx; if (i >= 0) idx = i;
+  startDemo(); idx = keepIdx;
+}
 function startDemo() {
-  const c = audioOut(), bpm = +$('tempoSel').value, spb = 60 / bpm;
-  const from = done ? 0 : idx, notes = song.notes.slice(from);
-  const startBeat = notes[0].start, t0 = c.currentTime + 0.15;
-  const voices = notes.map(n => playTone(n.midi, t0 + (n.start - startBeat) * spb, n.beats * spb * 0.92));
-  const last = notes[notes.length - 1];
-  demo = { t0, spb, startBeat, endBeat: last.start + last.beats, voices };
+  const c = audioOut(), f = speedFactor();
+  const startBeat = (done ? song.steps[0] : song.steps[idx])[0].start, t0 = c.currentTime + 0.15;
+  const notes = song.notes.filter(n => n.start >= startBeat);
+  const endBeat = Math.max(...notes.map(n => n.start + n.beats));
+  // f: speed (1 = the song's own tempo); times follow the song's tempo map, so tempo changes play as written
+  demo = { t0, f, baseSec: secOf(song, startBeat), startBeat, endBeat, notes, next: 0, voices: [] };
+  pumpDemo();
   $('playBtn').textContent = '■ Stop';
+}
+// schedule only the next few beats, so a long score doesn't create thousands of audio nodes up front
+function pumpDemo() {
+  const until = demoPos() + 8;
+  while (demo.next < demo.notes.length && demo.notes[demo.next].start < until) {
+    const n = demo.notes[demo.next++];
+    const on = secOf(song, n.start), off = secOf(song, n.start + n.beats);
+    demo.voices.push(playTone(n.midi, demo.t0 + (on - demo.baseSec) / demo.f, (off - on) / demo.f * 0.92));
+  }
 }
 function stopDemo() {
   if (!demo) return;
@@ -261,33 +607,136 @@ function stopDemo() {
   });
   demo = null; $('playBtn').textContent = '▶ Play song';
 }
-const demoPos = () => demo && demo.startBeat + (outCtx.currentTime - demo.t0) / demo.spb;
+const demoPos = () => demo && beatOf(song, demo.baseSec + (outCtx.currentTime - demo.t0) * demo.f);
 
 // ---------- game logic ----------
 function matches(m, t) { return m === t || (ignoreOctave && (m - t) % 12 === 0); }
 function noteOn(m, src) {
   if (demo) return;  // the song is playing back; don't score the speaker's own notes
   if (src === 'mic' && m === ownTone.m && performance.now() < ownTone.until) return;  // the mic heard our own speaker
-  if (src === 'midi') playTone(m);  // play sound for MIDI input
   if (!song || done) { flashKey(m, false); return; }
-  const cur = song.notes[idx];
+  if (mode === 'flow') { flowNoteOn(m); updateUI(); return; }
+  const step = song.steps[idx], hit = step.find(n => n.state !== 'good' && matches(m, n.midi));
   if (startedAt === null) startedAt = performance.now();
-  if (matches(m, cur.midi)) {
-    cur.state = 'good'; if (!missedThis) firstTry++;
-    flashKey(m, true); idx++; missedThis = false;
-    if (idx >= song.notes.length) finish();
+  if (hit) {
+    hit.state = 'good'; hit.first = !missedThis; played++; if (!missedThis) firstTry++;
+    flashKey(m, true);
+    if (step.every(n => n.state === 'good')) { idx++; missedThis = false; }
+    if (idx >= song.steps.length) finish();
+  } else if (step.some(n => matches(m, n.midi))) {
+    flashKey(m, true);  // a chord note already played again; not a mistake
   } else {
-    if (!missedThis) cur.state = 'missed';
-    missedThis = true; wrongTotal++; wrongFlashAt = performance.now();
+    if (!missedThis) step.forEach(n => { if (n.state !== 'good') { n.state = 'missed'; n.missedEver = true; } });
+    missedThis = true; wrongTotal++; wrongFlashAt = performance.now(); mistakes.push(step[0].start);
     flashKey(m, false);
   }
+  updateUI();
+}
+// ---------- follow mode ----------
+// The song position moves on its own at the player's estimated tempo. A played note is matched to the nearest
+// pending note that is due (the next step, or anything the position has reached); each hit re-estimates the tempo (beats between hits vs. time between them)
+// and pulls the position halfway toward the note just played. It never runs past a step until you've played at least
+// half its notes: it waits there for you. The rest of that chord may then be skipped.
+const LATE = 0.75, EARLY = 0.25;   // beats a note may be played after / before it is due
+// later notes can't be played ahead to skip the ones still due; they count as wrong
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+function readSpeedLimits() {
+  let lo = clamp(+$('minBpm').value || 60, 20, 240), hi = clamp(+$('maxBpm').value || 120, 20, 240);
+  if (lo > hi) [lo, hi] = [hi, lo];
+  minSpb = 60 / hi; maxSpb = 60 / lo;
+  flow.spb = clamp(flow.spb, minSpb, maxSpb); updateUI();
+}
+function flowNoteOn(m) {
+  const now = performance.now();
+  if (startedAt === null) startedAt = now;
+  let hit = null, again = false;
+  if (!flow.running) {
+    hit = song.steps[idx].find(n => n.state === 'pending' && matches(m, n.midi));
+    again = !hit && song.steps[idx].some(n => n.state === 'good' && matches(m, n.midi));
+  } else {
+    for (let i = idx; i < song.steps.length && song.steps[i][0].start <= Math.max(song.steps[idx][0].start, flow.pos + EARLY); i++)
+      for (const n of song.steps[i]) {
+        if (!matches(m, n.midi) || n.start < flow.pos - LATE) continue;
+        if (n.state === 'good') { again = true; continue; }
+        if (n.state === 'pending' && (!hit || Math.abs(n.start - flow.pos) < Math.abs(hit.start - flow.pos))) hit = n;
+      }
+  }
+  if (!hit) {
+    flashKey(m, again);  // replaying a chord note you already hit is fine
+    if (!again) { wrongTotal++; wrongFlashAt = now; mistakes.push(flow.running ? flow.pos : song.steps[idx][0].start); }
+    return;
+  }
+  hit.state = 'good'; played++; flashKey(m, true);
+  // starting or resuming: wait until the whole chord is down; once you're playing along, a chord note can be skipped
+  if (!flow.running && song.steps[idx].some(n => n.state === 'pending')) return;
+  if (!flow.running) { flow.last = null; flow.pos = hit.start; }
+  const last = flow.last;
+  if (last && hit.start > last.start) {
+    const db = hit.start - last.start, seen = (now - last.t) / 1000 / db;
+    if (db <= 4) flow.spb = clamp(flow.spb * 0.7 + clamp(seen, flow.spb / 2, flow.spb * 2) * 0.3, minSpb, maxSpb);
+  }
+  if (!last || hit.start > last.start) flow.last = { start: hit.start, t: now };
+  flow.pos += Math.min(0.5, (hit.start - flow.pos) * 0.5);  // catch up freely, but rush ahead at most half a beat
+  flow.running = true; flow.t = now; flow.waiting = false;
+  advanceFlow();
+}
+function advanceFlow() {
+  const i0 = idx;
+  while (idx < song.steps.length && song.steps[idx].every(n => n.state !== 'pending')) idx++;
+  if (idx >= song.steps.length && !done) finish();
+  return idx !== i0;
+}
+function flowTick(now) {
+  if (mode !== 'flow' || !flow.running || done || demo) { flow.t = now; return; }
+  flow.pos += (now - flow.t) / 1000 / flow.spb; flow.t = now;
+  // hold at the first step reached where you've played fewer than half its notes (a single note must be played);
+  // the pause doesn't count towards the tempo estimate
+  const wasWaiting = flow.waiting;
+  let hold = null;
+  for (let i = idx; i < song.steps.length && song.steps[i][0].start <= flow.pos; i++) {
+    const st = song.steps[i];
+    if (st.filter(n => n.state === 'good').length < Math.ceil(st.length / 2)) { hold = st; break; }
+  }
+  flow.waiting = !!hold;
+  if (hold) { flow.pos = hold[0].start; flow.last = null; }
+  let changed = flow.waiting !== wasWaiting;
+  for (let i = idx; i < song.steps.length && song.steps[i][0].start < flow.pos - LATE; i++)
+    song.steps[i].forEach(n => {
+      if (n.state !== 'pending') return;
+      n.state = 'missed'; n.missedEver = true; mistakes.push(n.start); skipped++; changed = true;
+    });
+  if (advanceFlow() || changed) updateUI();
+}
+// ---------- going back ----------
+// Rewind to a few beats before the latest mistake behind you (each press goes one mistake further back), or a
+// short phrase back if there is none. Everything from there on is reset so it can be replayed cleanly.
+const BACK_LEAD = 3;  // beats of run-up before the mistake
+function goBack() {
+  if (!song) return;
+  stopDemo();
+  const end = song.notes[song.notes.length - 1].start;
+  const here = done ? end + 1 : Math.min(song.steps[idx][0].start, mode === 'flow' && flow.running ? flow.pos : Infinity);
+  const prev = mistakes.filter(b => b < here - 0.01);
+  const to = (prev.length ? Math.max(...prev) : Math.min(here, end) - 8) - BACK_LEAD;
+  let i = 0;  // the step sounding at the run-up point
+  while (i + 1 < song.steps.length && song.steps[i + 1][0].start <= to) i++;
+  resetFrom(Math.min(i, idx, song.steps.length - 1));
+}
+// make step i the next one to play and everything after it pending again; follow mode waits for you to restart
+function resetFrom(i) {
+  for (let k = i; k < song.steps.length; k++) song.steps[k].forEach(n => { n.state = 'pending'; n.first = false; });
+  played = song.notes.filter(n => n.state === 'good').length;
+  firstTry = song.notes.filter(n => n.state === 'good' && n.first).length;
+  skipped = song.notes.filter(n => n.state === 'missed').length;
+  idx = i; missedThis = false; done = false; $('finish').hidden = true;
+  Object.assign(flow, { pos: song.steps[i][0].start, running: false, last: null, waiting: false });
   updateUI();
 }
 function finish() {
   done = true;
   const secs = Math.round((performance.now() - startedAt) / 1000);
   $('finishTitle').textContent = 'Song complete';
-  $('finishStats').textContent = `${Math.round(firstTry / song.notes.length * 100)}% first try · ${wrongTotal} wrong ${wrongTotal === 1 ? 'note' : 'notes'} · ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+  $('finishStats').textContent = mode === 'flow' ? `${Math.round(played / song.notes.length * 100)}% of notes hit · ${skipped} skipped · ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : `${Math.round(firstTry / song.notes.length * 100)}% first try · ${wrongTotal} wrong ${wrongTotal === 1 ? 'note' : 'notes'} · ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
   $('finish').hidden = false;
 }
 // on narrow screens the keyboard scrolls sideways; keep the next note's key in view
@@ -298,14 +747,17 @@ function keepInView(m, instant) {
     st.scrollTo({ left: cx - st.clientWidth / 2, behavior: instant || reduceMotion ? 'auto' : 'smooth' });
 }
 function updateUI(instant) {
-  const n = song.notes.length, cur = song.notes[idx];
-  if (cur) keepInView(cur.midi, instant);
-  $('targetName').textContent = cur ? nameOf(cur.midi) : '✓';
-  $('progress').textContent = `${idx} / ${n} notes`;
-  $('acc').textContent = idx ? Math.round(firstTry / idx * 100) + '%' : '–';
+  const n = song.notes.length, todo = (song.steps[idx] || []).filter(x => x.state !== 'good');
+  if (todo.length) keepInView(todo[todo.length - 1].midi, instant);
+  $('targetName').textContent = todo.length ? todo.map(x => nameOf(x.midi)).join(' ') : '✓';
+  const waiting = mode === 'flow' && (!flow.running || flow.waiting) && startedAt !== null && !done;
+  $('progress').textContent = `${played} / ${n} notes` + (mode === 'flow' ? ` · ♩ ${Math.round(60 / flow.spb)}` + (waiting ? ' · waiting for you' : '') : '');
+  $('accLabel').textContent = mode === 'flow' ? 'Notes hit' : 'First-try accuracy';
+  $('acc').textContent = mode === 'flow' ? (played + skipped ? Math.round(played / (played + skipped) * 100) + '%' : '–')
+    : played ? Math.round(firstTry / played * 100) + '%' : '–';
   $('wrongs').textContent = `${wrongTotal} wrong ${wrongTotal === 1 ? 'note' : 'notes'}`;
   Object.values(keyEls).forEach(el => el.classList.remove('target'));
-  if (cur && keyEls[cur.midi]) keyEls[cur.midi].classList.add('target');
+  todo.forEach(x => keyEls[x.midi] && keyEls[x.midi].classList.add('target'));
 }
 
 // ---------- pitch detection (YIN) ----------
@@ -313,8 +765,8 @@ let actx, analyser, buf, stream, listening = false;
 let gate = 0.01, slowRms = 0, lastOnset = -1e9, pendingOnset = false, silentFrames = 0;
 let candidate = null, candCount = 0, stableNote = null, heard = null;
 let yinD;
-function yin(x, sr) {
-  const half = x.length >> 1, tauMin = Math.floor(sr / 2400), tauMax = Math.min(half - 1, Math.ceil(sr / 55));
+function yin(x, sr, fmin = 55) {
+  const half = x.length >> 1, tauMin = Math.floor(sr / 2400), tauMax = Math.min(half - 1, Math.ceil(sr / fmin));
   if (!yinD || yinD.length < tauMax + 2) yinD = new Float32Array(tauMax + 2);
   const d = yinD; d[0] = 1;
   let run = 0;
@@ -378,6 +830,444 @@ async function toggleMic() {
   listening = true; $('micBtn').textContent = 'Stop listening'; $('micBtn').classList.add('live');
 }
 
+// ---------- guitar input (audio interface) ----------
+// The interface's inputs arrive as one stereo stream (Input 1 = left, Input 2 = right). A splitter feeds each channel to
+// its own analyser so both meters show; pitch is read from the chosen channel ('auto' = the louder one) with YIN.
+// tunings: [id, name, strings low → high]
+const TUNINGS = [
+  ['Rock', [
+    ['std', 'Standard', 'E2 A2 D3 G3 B3 E4'],
+    ['eb', 'E♭ Standard (half step down)', 'Eb2 Ab2 Db3 Gb3 Bb3 Eb4'],
+    ['dropd', 'Drop D', 'D2 A2 D3 G3 B3 E4'],
+    ['dropcs', 'Drop C♯', 'Db2 Ab2 Db3 Gb3 Bb3 Eb4'],
+    ['openg', 'Open G', 'D2 G2 D3 G3 B3 D4'],
+    ['opend', 'Open D', 'D2 A2 D3 F#3 A3 D4'],
+  ]],
+  ['Metal', [
+    ['dstd', 'D Standard', 'D2 G2 C3 F3 A3 D4'],
+    ['dropc', 'Drop C', 'C2 G2 C3 F3 A3 D4'],
+    ['cstd', 'C Standard', 'C2 F2 Bb2 Eb3 G3 C4'],
+    ['dropb', 'Drop B', 'B1 F#2 B2 E3 G#3 C#4'],
+    ['bstd', 'B Standard', 'B1 E2 A2 D3 F#3 B3'],
+    ['dropa', 'Drop A', 'A1 E2 A2 D3 F#3 B3'],
+    ['7std', '7-string Standard', 'B1 E2 A2 D3 G3 B3 E4'],
+    ['7dropa', '7-string Drop A', 'A1 E2 A2 D3 G3 B3 E4'],
+  ]],
+  ['Blues & folk', [
+    ['opene', 'Open E', 'E2 B2 E3 G#3 B3 E4'],
+    ['opena', 'Open A', 'E2 A2 E3 A3 C#4 E4'],
+    ['openc', 'Open C', 'C2 G2 C3 G3 C4 E4'],
+    ['dadgad', 'DADGAD', 'D2 A2 D3 G3 A3 D4'],
+  ]],
+];
+const TUNING_BY_ID = {};
+TUNINGS.forEach(([, list]) => list.forEach(([id, name, s]) => {
+  const toks = s.split(' ');
+  TUNING_BY_ID[id] = { id, name, strings: toks.map((t, i) => ({
+    m: parseSong(t)[0].midi, label: t.replace(/\d/, '').replace('#', '♯').replace(/(?<=[A-G])b/, '♭'), oct: t.slice(-1), num: toks.length - i })) };
+}));
+let gStrings = TUNING_BY_ID.std.strings;
+const GUITAR_KEY = 'follow-guitar-input';
+let instrument = 'piano';
+const gtr = { ctx: null, stream: null, an: [], bufs: [], monG: [], mon: null, live: false, channel: 'auto', autoCh: 0,
+  gate: 0.002, silent: 0, hist: [], heard: null };
+const dbWidth = rms => Math.max(0, Math.min(100, (20 * Math.log10(rms + 1e-9) + 60) / 60 * 100)) + '%';  // −60…0 dBFS
+function gSettings() { try { return JSON.parse(localStorage.getItem(GUITAR_KEY)) || {}; } catch (e) { return {}; } }
+function gSave() {
+  try { localStorage.setItem(GUITAR_KEY, JSON.stringify({ device: $('gDevice').value || gSettings().device, output: $('gOutput').options.length ? $('gOutput').value : gSettings().output, tuning: $('gTuning').value || 'std', channel: gtr.channel, sens: +$('gGate').value, monitor: $('gMonitor').checked,
+    llOn: $('llOn').checked, llDevice: $('llDevice').value || gSettings().llDevice, llFrames: +$('llFrames').value })); } catch (e) {}
+}
+function gMsg(t) { $('gMsg').textContent = t; }
+async function listInputs() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) { gMsg('This browser cannot list audio devices.'); return; }
+  const all = await navigator.mediaDevices.enumerateDevices(), devs = all.filter(d => d.kind === 'audioinput');
+  // outputs: playing through the interface itself keeps input and output on one clock (no extra buffering)
+  const outs = all.filter(d => d.kind === 'audiooutput'), osel = $('gOutput'), owant = osel.value || gSettings().output;
+  osel.innerHTML = '';
+  if (!outs.length || !('setSinkId' in AudioContext.prototype)) osel.add(new Option('Default output', ''));
+  else {
+    outs.forEach((d, i) => osel.add(new Option(d.label || `Audio output ${i + 1}`, d.deviceId === 'default' ? '' : d.deviceId)));
+    const o = outs.find(d => d.deviceId === owant)
+      || outs.find(d => d.deviceId !== 'default' && d.deviceId !== 'communications' && /focusrite|scarlett|audient|motu|presonus|steinberg|behringer|universal audio|interface/i.test(d.label));
+    osel.value = o && o.deviceId !== 'default' ? o.deviceId : '';
+  }
+  const sel = $('gDevice'), want = sel.value || gSettings().device;
+  sel.innerHTML = '';
+  if (!devs.length) { sel.add(new Option('No input devices found', '')); return; }
+  devs.forEach((d, i) => sel.add(new Option(d.label || `Audio input ${i + 1}`, d.deviceId)));
+  const real = devs.filter(d => d.deviceId !== 'default' && d.deviceId !== 'communications');
+  const pick = devs.find(d => d.deviceId === want)
+    || real.find(d => /focusrite|scarlett|analogue|audient|motu|presonus|steinberg|behringer|universal audio|interface/i.test(d.label))
+    || devs[0];
+  sel.value = pick.deviceId;
+}
+function setGuitarChannel(ch) {
+  gtr.channel = ch;
+  if (LL && ll.running) LL.params({ channel: ch });
+  document.querySelectorAll('.chan').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ch === ch)));
+  gSave();
+}
+function setGuitarGate() {
+  const v = +$('gGate').value;                    // 100 = most sensitive
+  gtr.gate = 0.0004 * Math.pow(50, (100 - v) / 100);  // 0.0004 … 0.02 RMS
+  $('gGateMark').style.left = dbWidth(gtr.gate);
+}
+async function gConnect() {
+  if (gtr.live) { gDisconnect(); return; }
+  gMsg('');
+  const id = $('gDevice').value;
+  $('gConnect').disabled = true; $('gStatus').textContent = 'Connecting…';
+  try {
+    gtr.stream = await navigator.mediaDevices.getUserMedia({ audio: {
+      deviceId: id ? { exact: id } : undefined, channelCount: { ideal: 2 },
+      echoCancellation: false, noiseSuppression: false, autoGainControl: false, latency: { ideal: 0 } } });
+  } catch (e) {
+    $('gConnect').disabled = false; $('gStatus').textContent = 'Not connected';
+    gMsg(!navigator.mediaDevices ? 'Audio input is blocked here. Use the Follow Instruments app, or Chrome/Edge.'
+      : e.name === 'NotAllowedError' ? 'Access to audio input was blocked. Allow it and try again.'
+      : e.name === 'NotReadableError' ? 'The interface is busy. Close any program using it exclusively (a DAW running on ASIO, for example) and try again.'
+      : e.name === 'OverconstrainedError' || e.name === 'NotFoundError' ? 'That device is not available. Check the USB cable, then pick it again.'
+      : 'Could not open the interface: ' + e.message);
+    listInputs();
+    return;
+  }
+  // lowest latency: smallest buffers the system allows (latencyHint 0) and the interface's own sample rate (no resampler)
+  const track = gtr.stream.getAudioTracks()[0], st = track.getSettings();
+  let ctx;
+  try { ctx = new AudioContext({ latencyHint: 0, sampleRate: st.sampleRate || undefined }); }
+  catch (e) { ctx = new AudioContext({ latencyHint: 0 }); }
+  gtr.ctx = ctx;
+  await gSetOutput();
+  const src = ctx.createMediaStreamSource(gtr.stream), split = ctx.createChannelSplitter(2);
+  src.connect(split);
+  gtr.an = [0, 1].map(i => { const a = ctx.createAnalyser(); a.fftSize = 4096; split.connect(a, i); return a; });  // 4096: steady low E
+  gtr.bufs = gtr.an.map(a => new Float32Array(a.fftSize));
+  gtr.mon = ctx.createGain(); gtr.mon.gain.value = $('gMonitor').checked ? 1 : 0; gtr.mon.connect(ctx.destination);
+  gtr.amp = buildAmp(ctx, gtr.mon);  // chosen input → amp (or straight through when the amp is off) → monitor
+  gtr.monG = [0, 1].map(i => { const g = ctx.createGain(); g.gain.value = 0; split.connect(g, i); g.connect(gtr.amp.in); return g; });
+  applyAmp();
+  track.addEventListener('ended', () => { gDisconnect(); gMsg('The interface was disconnected.'); });
+  gtr.live = true; gtr.hist = []; gtr.heard = null; gtr.silent = 0;
+  $('gConnect').disabled = false; $('gConnect').textContent = 'Disconnect'; $('gConnect').classList.add('live');
+  $('gDot').classList.add('on');
+  await listInputs();  // labels are only visible once access is granted
+  const name = $('gDevice').selectedOptions[0] ? $('gDevice').selectedOptions[0].text : 'interface';
+  $('gStatus').textContent = `Connected · ${name}` + (st.sampleRate ? ` · ${Math.round(st.sampleRate / 100) / 10} kHz` : '') + (st.channelCount === 1 ? ' · mono' : '');
+  $('gHz').textContent = 'play a note';
+  gSave();
+  updateMonitor(); llSync();
+}
+
+// ---------- low-latency output (ASIO, desktop app only) ----------
+// What you hear comes from audio-engine.js through the interface's ASIO driver (≈ 8–10 ms). The page keeps its own
+// Windows input for the tuner and meters, where a little delay doesn't matter, and mutes its own monitor while ASIO plays.
+const LL = window.lowLatency || null;
+const ll = { running: false, busy: false, again: false, listed: false };
+function llParams() {
+  const { on, gain, bass, mid, treble, presence, gate, reverb, volume, tight, boost } = amp;
+  return { on, gain, bass, mid, treble, presence, gate, reverb, volume, tight, boost, channel: gtr.channel, monitor: true };
+}
+const llWanted = () => !!LL && ll.listed && $('llOn').checked && !!$('llDevice').value && gtr.live && $('gMonitor').checked;
+async function llList() {
+  if (!LL || ll.listed) return;
+  const r = await LL.list();
+  const sel = $('llDevice'); sel.innerHTML = '';
+  if (r.type !== 'list' || !r.devices.length) {
+    sel.add(new Option('No ASIO driver found', '')); $('llOn').checked = false; $('llOn').disabled = true;
+  } else {
+    r.devices.forEach(d => sel.add(new Option(d.name, d.name)));
+    const want = gSettings().llDevice;
+    sel.value = (r.devices.find(d => d.name === want) || r.devices.find(d => /focusrite|scarlett/i.test(d.name)) || r.devices[0]).name;
+  }
+  ll.listed = true; updateMonitor(); llSync();
+}
+async function llSync(restart) {
+  if (!LL) return;
+  if (ll.busy) { ll.again = true; return; }
+  ll.busy = true;
+  try {
+    const want = llWanted();
+    if (ll.running && (restart || !want)) { await LL.stop(); ll.running = false; }
+    if (want && !ll.running) {
+      $('llStatus').textContent = 'starting…'; $('llStatus').classList.remove('warn');
+      const r = await LL.start({ device: $('llDevice').value, frames: +$('llFrames').value, rate: gtr.ctx ? gtr.ctx.sampleRate : 48000, params: llParams() });
+      if (r.type === 'started') { ll.running = true; $('llStatus').textContent = `≈ ${r.latencyMs} ms · ${r.frames} samples · ${r.rate / 1000} kHz`; }
+      else { $('llStatus').textContent = 'Could not start: ' + r.message + ' Using normal mode.'; $('llStatus').classList.add('warn'); }
+    }
+  } finally {
+    ll.busy = false; updateMonitor();
+    if (ll.again) { ll.again = false; llSync(); }
+  }
+}
+// the page's own (slower) monitor plays only when ASIO isn't
+function updateMonitor() {
+  const mon = $('gMonitor').checked;
+  if (gtr.mon) gtr.mon.gain.setTargetAtTime(mon && !ll.running ? 1 : 0, gtr.ctx.currentTime, 0.02);
+  $('llBox').hidden = !LL || !mon;
+  $('gOutBox').hidden = !mon || ll.running;
+  if (!ll.running && !ll.busy && !$('llStatus').classList.contains('warn'))
+    $('llStatus').textContent = LL && $('llOn').checked && $('llDevice').value ? (gtr.live ? '' : 'starts when the guitar is connected') : '';
+}
+if (LL) LL.onEvent(m => {
+  if (m.type === 'stats' && ll.running) {
+    const s = $('llStatus');
+    s.textContent = `≈ ${m.latencyMs} ms · ${m.frames} samples · ${m.rate / 1000} kHz` + (m.underruns ? ` · ${m.underruns} dropout${m.underruns === 1 ? '' : 's'}` : '');
+    const rising = m.underruns > (ll.lastUnder || 0) + 5; ll.lastUnder = m.underruns;
+    s.classList.toggle('warn', rising);
+    if (rising && +$('llFrames').value < 256) s.textContent += ' — try a bigger buffer';
+  } else if (m.type === 'exit') {
+    ll.running = false; updateMonitor();
+    $('llStatus').textContent = 'The low-latency engine stopped. Using normal mode.'; $('llStatus').classList.add('warn');
+  }
+});
+async function gSetOutput() {
+  const id = $('gOutput').value;
+  if (!gtr.ctx || !gtr.ctx.setSinkId) return;
+  try { await gtr.ctx.setSinkId(id); } catch (e) { gMsg('Could not play through that output: ' + e.message); }
+  gtr.latAt = 0;  // re-measure
+}
+// estimated delay from string to ear: input buffer + processing block + output buffer
+function showLatency(now) {
+  if (ll.running || now - (gtr.latAt || 0) < 1000) return;
+  gtr.latAt = now;
+  const c = gtr.ctx, inLat = gtr.stream.getAudioTracks()[0].getSettings().latency || 0;
+  const ms = Math.round((inLat + (c.baseLatency || 0) + (c.outputLatency || 0)) * 1000);
+  $('gLatency').textContent = ms ? `Delay ≈ ${ms} ms` + (ms > 30 ? ' — the interface’s Direct Monitor is instant' : '') : '';
+}
+function gDisconnect() {
+  if (gtr.stream) gtr.stream.getTracks().forEach(t => t.stop());
+  if (gtr.ctx) gtr.ctx.close();
+  Object.assign(gtr, { ctx: null, stream: null, an: [], bufs: [], monG: [], mon: null, amp: null, live: false, heard: null, hist: [] });
+  $('gConnect').textContent = 'Connect guitar'; $('gConnect').classList.remove('live'); $('gConnect').disabled = false;
+  $('gDot').classList.remove('on'); $('gStatus').textContent = 'Not connected';
+  ['gMeterA', 'gMeter0', 'gMeter1', 'gLevel'].forEach(k => $(k).style.width = '0');
+  $('gLatency').textContent = '';
+  renderTuner();
+  llSync();  // gtr.live is false now: releases the ASIO driver
+}
+function guitarFrame() {
+  const rms = gtr.an.map((a, i) => {
+    const b = gtr.bufs[i]; a.getFloatTimeDomainData(b);
+    let s = 0; for (let j = 0; j < b.length; j++) s += b[j] * b[j];
+    return Math.sqrt(s / b.length);
+  });
+  // auto: follow whichever input is clearly louder
+  if (rms[1 - gtr.autoCh] > gtr.gate && rms[1 - gtr.autoCh] > rms[gtr.autoCh] * 2) gtr.autoCh = 1 - gtr.autoCh;
+  const ch = gtr.channel === 'auto' ? gtr.autoCh : +gtr.channel;
+  $('gMeter0').style.width = dbWidth(rms[0]); $('gMeter1').style.width = dbWidth(rms[1]);
+  $('gMeterA').style.width = dbWidth(rms[ch]); $('gLevel').style.width = dbWidth(rms[ch]);
+  showLatency(performance.now());
+  ampGate(rms[ch]);
+  gtr.monG.forEach((g, i) => { const v = i === ch ? 1 : 0; if (g.gain.value !== v) g.gain.setTargetAtTime(v, gtr.ctx.currentTime, 0.02); });
+  if (rms[ch] < gtr.gate) {
+    if (++gtr.silent > 8) { gtr.heard = null; gtr.hist = []; }
+  } else {
+    gtr.silent = 0;
+    const f = yin(gtr.bufs[ch], gtr.ctx.sampleRate, 38);  // down to A1 (55 Hz) with room for a flat string
+    if (f > 0) {
+      gtr.hist.push(f); if (gtr.hist.length > 5) gtr.hist.shift();
+      const fm = [...gtr.hist].sort((a, b) => a - b)[gtr.hist.length >> 1];  // median: ignores one-frame octave slips
+      const mf = 69 + 12 * Math.log2(fm / 440), m = Math.round(mf);
+      gtr.heard = { midi: m, freq: fm, cents: Math.round((mf - m) * 100), mf };
+    }
+  }
+  renderTuner();
+}
+function renderTuner() {
+  const h = gtr.heard, note = $('gNote'), needle = $('gNeedle'), hint = $('gTuneHint');
+  // nearest string of the chosen tuning, within a whole tone: the needle then measures against that string
+  let near = -1;
+  if (h) gStrings.forEach((s, i) => { if (Math.abs(h.mf - s.m) <= 2 && (near < 0 || Math.abs(h.mf - s.m) < Math.abs(h.mf - gStrings[near].m))) near = i; });
+  const off = near >= 0 ? Math.round((h.mf - gStrings[near].m) * 100) : h ? h.cents : 0, ok = !!h && Math.abs(off) <= 5;
+  if (!h) {
+    note.textContent = '–'; needle.style.left = '50%';
+    $('gHz').textContent = gtr.live ? 'play a string' : 'connect your guitar to start';
+    hint.textContent = '';
+  } else {
+    note.innerHTML = `${NAMES[((h.midi % 12) + 12) % 12]}<sub>${Math.floor(h.midi / 12) - 1}</sub>`;
+    needle.style.left = (50 + Math.max(-50, Math.min(50, off))) + '%';
+    $('gHz').textContent = `${h.freq.toFixed(1)} Hz · ${off >= 0 ? '+' : ''}${off}¢`;
+    if (near < 0) hint.textContent = 'not near a string of this tuning';
+    else {
+      const s = gStrings[near], name = `string ${s.num} (${s.label})`;
+      hint.textContent = ok ? `${name} in tune ✓` : `${name}: ${Math.abs(off)}¢ ${off > 0 ? 'sharp, tune down ↓' : 'flat, tune up ↑'}`;
+    }
+  }
+  note.classList.toggle('intune', ok); needle.classList.toggle('intune', ok); hint.classList.toggle('ok', ok);
+  document.querySelectorAll('.gstr').forEach((el, i) => {
+    el.classList.toggle('near', i === near);
+    el.classList.toggle('intune', i === near && ok);
+  });
+}
+function buildStrings() {
+  $('gStrings').innerHTML = gStrings.map(s => `<div class="gstr"><b>${s.label}</b><span>string ${s.num} · ${s.label}${s.oct}</span></div>`).join('');
+}
+function setTuning(id) {
+  const t = TUNING_BY_ID[id] || TUNING_BY_ID.std;
+  gStrings = t.strings; $('gTuning').value = t.id;
+  buildStrings(); renderTuner(); gSave();
+}
+
+// ---------- amp simulator ----------
+// chain: gate → tight (high-pass) → mid boost (overdrive pedal) → drive (waveshaper) → tone stack → cabinet EQ → volume (+ reverb)
+const AMP_PRESETS = {
+  clean:   { name: 'Clean',        gain: 1.5, bass: 5,   mid: 5,   treble: 6,   presence: 5,   gate: 0,   reverb: 4, tight: 60,  boost: 0, tuning: 'std' },
+  blues:   { name: 'Blues',        gain: 4,   bass: 5,   mid: 6.5, treble: 5,   presence: 5,   gate: 0,   reverb: 3, tight: 70,  boost: 3, tuning: 'std' },
+  classic: { name: 'Classic rock', gain: 5.5, bass: 5,   mid: 6.5, treble: 6,   presence: 6,   gate: 1,   reverb: 2, tight: 80,  boost: 2, tuning: 'std' },
+  hard:    { name: 'Hard rock',    gain: 7,   bass: 6,   mid: 6,   treble: 6.5, presence: 6,   gate: 2,   reverb: 2, tight: 90,  boost: 4, tuning: 'eb' },
+  metal:   { name: 'Metal',        gain: 8.5, bass: 7,   mid: 3.5, treble: 7,   presence: 6.5, gate: 4,   reverb: 1, tight: 110, boost: 6, tuning: 'dropc' },
+  modern:  { name: 'Modern metal', gain: 9.5, bass: 6.5, mid: 4.5, treble: 6.5, presence: 7,   gate: 5.5, reverb: 1, tight: 130, boost: 8, tuning: 'dropb' },
+};
+const AMP_KNOBS = [['gain', 'Gain'], ['bass', 'Bass'], ['mid', 'Mid'], ['treble', 'Treble'], ['presence', 'Presence'], ['gate', 'Noise gate'], ['reverb', 'Reverb'], ['volume', 'Volume']];
+const AMP_KEY = 'follow-guitar-amp';
+let amp = { on: false, preset: 'classic', volume: 5, ...AMP_PRESETS.classic };
+try { Object.assign(amp, JSON.parse(localStorage.getItem(AMP_KEY)) || {}); } catch (e) {}
+function ampSave() { try { localStorage.setItem(AMP_KEY, JSON.stringify(amp)); } catch (e) {} }
+function driveCurve(k) {
+  const n = 2048, c = new Float32Array(n), t = Math.tanh(k);
+  for (let i = 0; i < n; i++) { const x = i * 2 / (n - 1) - 1; c[i] = Math.tanh(k * x) / t; }
+  return c;
+}
+function reverbIR(ctx, sec) {
+  const len = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+  return b;
+}
+function buildAmp(ctx, dest) {
+  const bq = (type, f, q = 0.707, g = 0) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.gain.value = g; return b; };
+  const n = { in: ctx.createGain(), dry: ctx.createGain(), gate: ctx.createGain(), tight: bq('highpass', 80), boost: bq('peaking', 720, 0.8),
+    shaper: ctx.createWaveShaper(), bass: bq('lowshelf', 120), mid: bq('peaking', 650, 0.7), treble: bq('highshelf', 2800), pres: bq('highshelf', 5000),
+    cab: [bq('highpass', 75), bq('peaking', 110, 1, 2), bq('peaking', 450, 1.2, -3), bq('peaking', 2400, 1.5, 3), bq('lowpass', 5200, 0.7), bq('lowpass', 6500, 0.5)],
+    post: ctx.createGain(), vol: ctx.createGain(), limit: ctx.createDynamicsCompressor(), verb: ctx.createConvolver(), wet: ctx.createGain(), out: ctx.createGain(), gateOpen: 1 };
+  n.shaper.oversample = '4x'; n.verb.buffer = reverbIR(ctx, 1.8);
+  // safety limiter so loud settings never clip the output
+  n.limit.threshold.value = -3; n.limit.knee.value = 0; n.limit.ratio.value = 20; n.limit.attack.value = 0.001; n.limit.release.value = 0.1;
+  n.in.connect(n.dry); n.dry.connect(dest);  // amp off: the plain guitar
+  [n.in, n.gate, n.tight, n.boost, n.shaper, n.bass, n.mid, n.treble, n.pres, ...n.cab, n.post, n.vol, n.limit, n.out].reduce((a, b) => (a.connect(b), b));
+  n.vol.connect(n.verb); n.verb.connect(n.wet); n.wet.connect(n.out);
+  n.out.connect(dest);
+  return n;
+}
+function applyAmp() {
+  AMP_KNOBS.forEach(([k]) => { $('amp_' + k).value = amp[k]; $('ampv_' + k).textContent = (+amp[k]).toFixed(1).replace(/\.0$/, ''); });
+  document.querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === amp.preset)));
+  $('ampOn').checked = amp.on; $('ampBody').classList.toggle('off', !amp.on);
+  if (LL && ll.running) LL.params(llParams());
+  const n = gtr.amp; if (!n) return;
+  const t = gtr.ctx.currentTime, set = (p, v) => p.setTargetAtTime(v, t, 0.02);
+  const k = 1 + Math.pow(amp.gain / 10, 2) * 250;
+  n.shaper.curve = driveCurve(k);
+  set(n.post.gain, 0.35 / Math.max(0.05, Math.tanh(k * 0.12) / Math.tanh(k)));  // keep loudness level as gain rises
+  set(n.tight.frequency, amp.tight); set(n.boost.gain, amp.boost);
+  set(n.bass.gain, (amp.bass - 5) * 2.4); set(n.mid.gain, (amp.mid - 5) * 2.4); set(n.treble.gain, (amp.treble - 5) * 2.4); set(n.pres.gain, (amp.presence - 5) * 2);
+  set(n.vol.gain, 0.45 * Math.pow(amp.volume / 5, 2)); set(n.wet.gain, amp.reverb / 10 * 0.7);
+  set(n.dry.gain, amp.on ? 0 : 1); set(n.out.gain, amp.on ? 1 : 0);
+}
+// noise gate, driven by the input level measured each frame
+function ampGate(rms) {
+  const n = gtr.amp; if (!n) return;
+  const thr = amp.gate > 0 ? 0.0003 * Math.pow(1.6, amp.gate) : 0, open = !thr || rms > thr ? 1 : 0;
+  if (open !== n.gateOpen) { n.gateOpen = open; n.gate.gain.setTargetAtTime(open, gtr.ctx.currentTime, open ? 0.003 : 0.05); }
+}
+function pickPreset(id) {
+  const p = AMP_PRESETS[id]; if (!p) return;
+  const { name, tuning, ...knobs } = p;
+  Object.assign(amp, knobs, { preset: id });
+  setTuning(tuning); applyAmp(); ampSave();
+  renderMyPresets(''); myStatus('');  // a built-in style replaces any loaded preset (the name stays, to save it as a new one)
+}
+function buildAmpUI() {
+  $('ampPresets').innerHTML = Object.entries(AMP_PRESETS).map(([id, p]) => `<button class="preset" data-p="${id}" aria-pressed="false" title="Suggested tuning: ${TUNING_BY_ID[p.tuning].name}">${p.name}</button>`).join('');
+  $('ampKnobs').innerHTML = AMP_KNOBS.map(([k, label]) => `<label class="knob"><span><span>${label}</span><b id="ampv_${k}"></b></span><input type="range" id="amp_${k}" min="0" max="10" step="0.5"></label>`).join('');
+  document.querySelectorAll('.preset').forEach(b => b.addEventListener('click', () => pickPreset(b.dataset.p)));
+  AMP_KNOBS.forEach(([k]) => $('amp_' + k).addEventListener('input', e => { amp[k] = +e.target.value; applyAmp(); ampSave(); markEdited(); }));
+  $('ampOn').addEventListener('change', e => {
+    amp.on = e.target.checked;
+    if (amp.on && !$('gMonitor').checked) { $('gMonitor').checked = true; $('gMonitor').dispatchEvent(new Event('change')); }
+    applyAmp(); ampSave();
+  });
+  const sel = $('gTuning');
+  TUNINGS.forEach(([group, list]) => {
+    const og = document.createElement('optgroup'); og.label = group;
+    list.forEach(([id, name, s]) => og.appendChild(new Option(`${name} — ${s.replace(/\d/g, '').replace(/#/g, '♯').replace(/(?<=[A-G])b/g, '♭')}`, id)));
+    sel.appendChild(og);
+  });
+  sel.addEventListener('change', e => { setTuning(e.target.value); markEdited(); });
+  // my presets
+  $('myPreset').addEventListener('change', e => { if (e.target.value) loadMyPreset(e.target.value); else { $('myDelete').disabled = true; } e.target.blur(); });
+  $('mySave').addEventListener('click', saveMyPreset);
+  $('myName').addEventListener('keydown', e => { if (e.key === 'Enter') saveMyPreset(); });
+  $('myDelete').addEventListener('click', deleteMyPreset);
+  const cur = amp.preset && amp.preset.startsWith('my:') ? amp.preset.slice(3) : '';
+  renderMyPresets(myPresets().some(p => p.name === cur) ? cur : '');
+  if (cur) $('myName').value = cur;
+}
+
+// ---------- my presets: amp settings + tuning saved under a name (e.g. per song) ----------
+const MY_PRESETS_KEY = 'follow-guitar-amp-presets';
+const PRESET_FIELDS = ['gain', 'bass', 'mid', 'treble', 'presence', 'gate', 'reverb', 'volume', 'tight', 'boost'];
+function myPresets() { try { return JSON.parse(localStorage.getItem(MY_PRESETS_KEY)) || []; } catch (e) { return []; } }
+function storeMyPresets(list) {
+  try { localStorage.setItem(MY_PRESETS_KEY, JSON.stringify(list)); return true; }
+  catch (e) { myStatus('Could not save presets on this computer.', false); return false; }
+}
+function myStatus(text, edited) { const s = $('myStatus'); s.textContent = text; s.classList.toggle('edited', !!edited); }
+function renderMyPresets(selected) {
+  const list = myPresets().sort((a, b) => a.name.localeCompare(b.name)), sel = $('myPreset');
+  sel.innerHTML = '';
+  sel.add(new Option(list.length ? 'Choose a saved preset…' : 'No saved presets yet', ''));
+  list.forEach(p => sel.add(new Option(`${p.name} · ${(TUNING_BY_ID[p.tuning] || TUNING_BY_ID.std).name.replace(/ \(.*\)/, '')}`, p.name)));
+  sel.value = selected || '';
+  $('myDelete').disabled = !sel.value; resetDelete();
+}
+function loadMyPreset(name) {
+  const p = myPresets().find(x => x.name === name); if (!p) return;
+  PRESET_FIELDS.forEach(k => { if (typeof p.settings[k] === 'number') amp[k] = p.settings[k]; });
+  amp.preset = 'my:' + name;
+  if (!amp.on) { $('ampOn').checked = true; $('ampOn').dispatchEvent(new Event('change')); }  // choosing a preset means: play with it
+  setTuning(p.tuning || 'std'); applyAmp(); ampSave();
+  $('myPreset').value = name; $('myName').value = name; $('myDelete').disabled = false; resetDelete();
+  myStatus(`Loaded “${name}”`);
+}
+function saveMyPreset() {
+  const name = $('myName').value.trim().replace(/\s+/g, ' ');
+  if (!name) { $('myName').focus(); myStatus('Type a name for this preset first.', true); return; }
+  const list = myPresets(), existed = list.some(p => p.name === name);
+  const settings = {}; PRESET_FIELDS.forEach(k => settings[k] = amp[k]);
+  const next = list.filter(p => p.name !== name).concat({ name, settings, tuning: $('gTuning').value || 'std', saved: new Date().toISOString() });
+  if (!storeMyPresets(next)) return;
+  amp.preset = 'my:' + name; ampSave(); applyAmp();
+  renderMyPresets(name); $('myName').value = name;
+  myStatus(existed ? `Updated “${name}”` : `Saved “${name}”`);
+}
+let deleteArmed = null;
+function resetDelete() { clearTimeout(deleteArmed); deleteArmed = null; $('myDelete').textContent = 'Delete'; $('myDelete').classList.remove('confirm'); }
+function deleteMyPreset() {
+  const name = $('myPreset').value; if (!name) return;
+  if (!deleteArmed) {  // two clicks, so a preset isn't lost by accident
+    $('myDelete').textContent = 'Sure?'; $('myDelete').classList.add('confirm');
+    deleteArmed = setTimeout(resetDelete, 3000); return;
+  }
+  resetDelete();
+  if (!storeMyPresets(myPresets().filter(p => p.name !== name))) return;
+  if (amp.preset === 'my:' + name) { amp.preset = ''; ampSave(); }
+  renderMyPresets(''); $('myName').value = '';
+  myStatus(`Deleted “${name}”`);
+}
+// after changing a knob or the tuning on a loaded preset: say so, and Save updates it
+function markEdited() {
+  if (amp.preset && amp.preset.startsWith('my:')) myStatus(`“${amp.preset.slice(3)}” changed. Save preset to keep it.`, true);
+  else if ($('myPreset').value) { $('myPreset').value = ''; $('myDelete').disabled = true; resetDelete(); }
+}
+function setInstrument(inst) {
+  instrument = inst;
+  const g = inst === 'guitar';
+  $('pianoControls').hidden = g; $('pianoView').hidden = g; $('guitarView').hidden = !g;
+  $('tabPiano').setAttribute('aria-selected', String(!g)); $('tabGuitar').setAttribute('aria-selected', String(g));
+  if (g) { stopDemo(); listInputs(); }
+  try { localStorage.setItem('follow-instrument', inst); } catch (e) {}
+}
+
 // ---------- MIDI ----------
 let midiAccess = null, midiConnected = false;
 async function toggleMIDI() {
@@ -416,16 +1306,21 @@ async function toggleMIDI() {
     $('msg').textContent = 'MIDI not supported in this browser or access was denied: ' + e.message;
   }
 }
+// MIDI notes sound until key-up (or pedal-up while the sustain pedal, CC 64, is down)
+const midiVoices = {}, pedalNotes = new Set();
+let pedalDown = false;
 function handleMIDIMessage(event) {
   const [status, note, velocity] = event.data;
   const command = status >> 4;
-
-  // Note On: command = 9 (0x90), Note Off: command = 8 (0x80)
   if (command === 9 && velocity > 0) {
-    // MIDI note on
+    releaseVoice(midiVoices[note]); pedalNotes.delete(note);
+    midiVoices[note] = playTone(note, 0, 30, velocity / 127);
     noteOn(note, 'midi');
   } else if (command === 8 || (command === 9 && velocity === 0)) {
-    // MIDI note off (ignored for now, but we could use it for visual feedback)
+    if (pedalDown) pedalNotes.add(note); else { releaseVoice(midiVoices[note]); delete midiVoices[note]; }
+  } else if (command === 11 && note === 64) {
+    pedalDown = velocity >= 64;
+    if (!pedalDown) { pedalNotes.forEach(n => { releaseVoice(midiVoices[n]); delete midiVoices[n]; }); pedalNotes.clear(); }
   }
 }
 
@@ -445,8 +1340,9 @@ function draw(now) {
   g.fillStyle = colors.lane; g.fillRect(0, 0, W, H);
   const notes = song.notes, ppb = Math.max(60, H / 5);   // pixels per beat of fall
   const pos = demo ? demoPos() : null;
-  const target = demo ? Math.max(pos, demo.startBeat) : notes[Math.min(idx, notes.length - 1)].start;
-  cam = reduceMotion || demo ? target : cam + (target - cam) * 0.15;
+  const following = mode === 'flow' && flow.running && !done;
+  const target = demo ? Math.max(pos, demo.startBeat) : following ? flow.pos : song.steps[Math.min(idx, song.steps.length - 1)][0].start;
+  cam = reduceMotion || demo || following ? target : cam + (target - cam) * 0.15;
 
   // key columns: shade black-key lanes, rule every C (strong) and F (faint)
   for (let m = KB_LOW; m <= KB_HIGH; m++) {
@@ -457,8 +1353,9 @@ function draw(now) {
   }
   // a soft guide down the lane of the note you need to play
   if (!demo && !done) {
-    const k = KEYGEO[notes[idx].midi];
-    g.fillStyle = colors.brass; g.globalAlpha = 0.12; g.fillRect(k.x * W, 0, k.w * W, H); g.globalAlpha = 1;
+    g.fillStyle = colors.brass; g.globalAlpha = 0.12;
+    song.steps[idx].forEach(n => { if (n.state !== 'good') { const k = KEYGEO[n.midi]; g.fillRect(k.x * W, 0, k.w * W, H); } });
+    g.globalAlpha = 1;
   }
 
   // falling notes: bottom edge reaches the keys when the note is due
@@ -467,8 +1364,8 @@ function draw(now) {
   notes.forEach((n, i) => {
     const k = KEYGEO[n.midi], x = k.x * W + 1, w = k.w * W - 2;
     const bottom = H - (n.start - cam) * ppb, h = n.beats * ppb - 4, y = bottom - h;
-    if (y > H || bottom < 0) return;
-    const current = i === idx && !done && !demo;
+    if (y > H || bottom < 0 || w <= 0 || h <= 0) return;  // tiny/minimized window: nothing to draw (and roundRect throws on negative sizes)
+    const current = n.step === idx && n.state !== 'good' && !done && !demo;
     const sounding = demo && pos >= n.start && pos < n.start + n.beats;
     roundRect(x, y, w, h, Math.min(5, w / 3));
     if (sounding) { g.fillStyle = colors.heard; g.fill(); }
@@ -476,7 +1373,7 @@ function draw(now) {
     else if (current) {
       g.fillStyle = colors.brass; g.fill();
       g.lineWidth = 1.5 + 2 * pulse; g.strokeStyle = now - wrongFlashAt < 300 ? colors.bad : colors['brass-soft']; g.stroke();
-    } else { g.fillStyle = isBlack(n.midi) ? colors.muted : colors.surface; g.fill(); g.lineWidth = 1.5; g.strokeStyle = n.state === 'missed' ? colors.bad : colors.muted; g.stroke(); }
+    } else { g.fillStyle = isBlack(n.midi) ? colors.muted : colors.surface; g.fill(); g.lineWidth = 1.5; g.strokeStyle = n.state === 'missed' || n.missedEver ? colors.bad : colors.muted; g.stroke(); }
     if (w >= 11 && h > 16) {
       g.font = `600 ${Math.min(12, Math.floor(w * 0.55))}px "Instrument Sans", system-ui, sans-serif`;
       g.fillStyle = n.state === 'good' || current || sounding || isBlack(n.midi) ? colors.lane : colors.ink;
@@ -493,24 +1390,34 @@ function draw(now) {
 
 // ---------- main loop ----------
 let lastPlaying = null;
+// one error in a frame must never stop the loop (the app would look frozen): log it and keep going
+let loopErrors = 0;
 function loop(now) {
+  requestAnimationFrame(loop);
+  try { frame(now); }
+  catch (e) { if (loopErrors++ < 5) console.error('frame error:', e && e.stack || e); }
+}
+function frame(now) {
+  if (instrument === 'guitar') { if (gtr.live) guitarFrame(); return; }
   if (listening) listenFrame(now);
+  if (song) flowTick(now);
   if (heard) {
     $('heardName').textContent = nameOf(heard.midi);
     $('heardHz').textContent = `${heard.freq.toFixed(1)} Hz · ${heard.cents >= 0 ? '+' : ''}${heard.cents}¢`;
     $('needle').style.left = (50 + heard.cents) + '%';
   } else if (listening) { $('heardName').textContent = '–'; $('heardHz').textContent = 'listening…'; }
   const pos = demoPos();
+  if (demo) pumpDemo();
   if (demo && pos > demo.endBeat + 0.3) stopDemo();
-  const playingNote = demo && song.notes.find(n => pos >= n.start && pos < n.start + n.beats);
+  const sounding = demo ? song.notes.filter(n => pos >= n.start && pos < n.start + n.beats) : [];
+  const playingNote = sounding.reduce((a, n) => !a || n.midi > a.midi ? n : a, null), playingKeys = new Set(sounding.map(n => n.midi));
   if (playingNote && playingNote !== lastPlaying) keepInView(playingNote.midi);
   lastPlaying = playingNote;
   Object.values(keyEls).forEach(el => {
     el.classList.toggle('heard', !!heard && +el.dataset.m === heard.midi);
-    el.classList.toggle('playing', !!playingNote && +el.dataset.m === playingNote.midi);
+    el.classList.toggle('playing', playingKeys.has(+el.dataset.m));
   });
   draw(now);
-  requestAnimationFrame(loop);
 }
 
 // ---------- wiring ----------
@@ -520,18 +1427,56 @@ function setGate() {
   $('gateMark').style.left = Math.min(100, gate / 0.12 * 100) + '%';
 }
 SONGS.forEach((s, i) => $('songSel').add(new Option(s.title, i)));
+readImports().forEach(s => addSong(s.title, s.notes, s.tempos));  // older imports have no tempos: reopening the file reads them
 $('songSel').value = 2;
+$('midiFileBtn').addEventListener('click', e => { $('midiFile').click(); e.currentTarget.blur(); });
+$('midiFile').addEventListener('change', e => { if (e.target.files[0]) openMidiFile(e.target.files[0]); e.target.value = ''; });
 $('songSel').addEventListener('change', e => { stopDemo(); loadSong(+e.target.value); e.target.blur(); });
 $('restartBtn').addEventListener('click', () => { stopDemo(); loadSong(+$('songSel').value); });
 $('againBtn').addEventListener('click', () => { stopDemo(); loadSong(+$('songSel').value); });
 $('nextBtn').addEventListener('click', () => { stopDemo(); const i = (+$('songSel').value + 1) % SONGS.length; $('songSel').value = i; loadSong(i); });
 $('playBtn').addEventListener('click', () => demo ? stopDemo() : startDemo());
-$('hearBtn').addEventListener('click', () => { const n = song.notes[idx]; if (n) playTone(n.midi); });
+$('hearBtn').addEventListener('click', () => (song.steps[idx] || []).forEach(n => { if (n.state !== 'good') playTone(n.midi); }));
+$('modeSel').addEventListener('change', e => { mode = e.target.value; $('speedBox').hidden = mode !== 'flow'; stopDemo(); loadSong(+$('songSel').value); e.target.blur(); });
+$('tempoSel').addEventListener('change', e => {
+  try { localStorage.setItem('follow-piano-speed', e.target.value); } catch (err) {}
+  if (!flow.running) { flow.spb = startSpb(flow.pos); updateUI(); }
+  if (demo) { const at = demoPos(); stopDemo(); startDemoAt(at); }  // change speed mid-playback: carry on from here
+  e.target.blur();
+});
+{ let sp = null; try { sp = localStorage.getItem('follow-piano-speed'); } catch (e) {} if (sp && $('tempoSel').querySelector(`option[value="${sp}"]`)) $('tempoSel').value = sp; }
+$('minBpm').addEventListener('change', readSpeedLimits);
+$('maxBpm').addEventListener('change', readSpeedLimits);
+$('backBtn').addEventListener('click', e => { goBack(); e.currentTarget.blur(); });
 $('octaveChk').addEventListener('change', e => ignoreOctave = e.target.checked);
 $('micBtn').addEventListener('click', toggleMic);
 $('midiBtn').addEventListener('click', toggleMIDI);
 $('gate').addEventListener('input', setGate);
 buildKeyboard(); readColors(); setGate(); loadSong(2);
+// guitar
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setInstrument(b.dataset.inst)));
+document.querySelectorAll('.chan').forEach(b => b.addEventListener('click', () => setGuitarChannel(b.dataset.ch)));
+$('gConnect').addEventListener('click', gConnect);
+$('gDevice').addEventListener('change', () => { gSave(); if (gtr.live) { gDisconnect(); gConnect(); } });
+$('gGate').addEventListener('input', () => { setGuitarGate(); gSave(); });
+$('gOutput').addEventListener('change', () => { gSetOutput(); gSave(); });
+$('gMonitor').addEventListener('change', () => { updateMonitor(); llSync(); gSave(); });
+$('llOn').addEventListener('change', () => { $('llStatus').classList.remove('warn'); gSave(); llSync(); updateMonitor(); });
+$('llDevice').addEventListener('change', () => { gSave(); llSync(true); });
+$('llFrames').addEventListener('change', () => { $('llStatus').classList.remove('warn'); ll.lastUnder = 0; gSave(); llSync(true); });
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => { if (instrument === 'guitar') listInputs(); });
+{
+  const s = gSettings();
+  if (s.sens !== undefined) $('gGate').value = s.sens;
+  $('gMonitor').checked = !!s.monitor;
+  $('llOn').checked = s.llOn !== false;
+  if (s.llFrames) $('llFrames').value = String(s.llFrames);
+  updateMonitor(); llList();
+  setGuitarChannel(s.channel || 'auto');
+  setGuitarGate(); buildAmpUI(); setTuning(s.tuning || 'std'); applyAmp();
+  let inst = 'piano'; try { inst = localStorage.getItem('follow-instrument') || 'piano'; } catch (e) {}
+  setInstrument(inst === 'guitar' ? 'guitar' : 'piano');
+}
 document.fonts && document.fonts.ready.then(readColors);
 requestAnimationFrame(loop);
 </script>

@@ -1,0 +1,51 @@
+{
+  "name": "follow-instruments",
+  "productName": "Follow Instruments",
+  "version": "1.2.0",
+  "description": "Practice app for piano and guitar that listens to you play and follows along",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win",
+    "dist:portable": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "45.8.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "local.followinstruments.app",
+    "productName": "Follow Instruments",
+    "files": [
+      "main.js",
+      "preload.js",
+      "audio-engine.js",
+      "index.html",
+      "piano-samples.js"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "portable": {
+      "artifactName": "FollowInstruments-portable-${version}.exe"
+    },
+    "asarUnpack": [
+      "node_modules/audify/**"
+    ]
+  },
+  "dependencies": {
+    "audify": "1.10.1"
+  }
+}
